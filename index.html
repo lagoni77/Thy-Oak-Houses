@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Thy Oak Houses — Guest Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #fff; }
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, .serif { font-family: 'Playfair Display', serif; }
+
+    /* ── App Shell ── */
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 430px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0,0,0,0.18);
+    }
+
+    /* ── Top Bar ── */
+    #topbar {
+      flex-shrink: 0;
+      height: 52px;
+      background: #183C29;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 20;
+    }
+    #topbar.transparent {
+      background: transparent;
+      position: absolute;
+      top: 0; left: 0; right: 0;
+    }
+    #topbar-logo { width: 28px; height: 28px; object-fit: contain; filter: brightness(0) invert(1) opacity(0.85); }
+    #topbar-back {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      color: #eee9dd;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 0;
+      letter-spacing: 0.01em;
+    }
+    #topbar-back svg { width: 18px; height: 18px; }
+    #topbar-actions { display: flex; gap: 14px; }
+    #topbar-actions svg { color: #eee9dd; opacity: 0.8; cursor: pointer; }
+    #topbar-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #eee9dd;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    #topbar-title.visible { opacity: 1; }
+
+    /* ── Screen Layer ── */
+    #screens {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .screen {
+      display: none;
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .screen.active { display: block; }
+
+    /* ── Bottom Nav ── */
+    #bottomnav {
+      flex-shrink: 0;
+      height: 64px;
+      background: #183C29;
+      display: flex;
+      align-items: stretch;
+      z-index: 20;
+    }
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: rgba(238,233,221,0.55);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.15s;
+      position: relative;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+    .nav-tab svg { width: 20px; height: 20px; }
+    .nav-tab.active { color: #eee9dd; }
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 25%; right: 25%;
+      height: 2px;
+      background: #eee9dd;
+      border-radius: 2px 2px 0 0;
+    }
+    .nav-tab:hover { color: rgba(238,233,221,0.85); }
+
+    /* ── HOME Screen ── */
+    #screen-home {
+      background: #183C29;
+    }
+    #home-hero {
+      position: relative;
+      height: 100%;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 140% 80% at 20% 10%, rgba(34,80,52,0.9) 0%, transparent 60%),
+        radial-gradient(ellipse 100% 60% at 80% 80%, rgba(10,30,18,0.85) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 100% at 50% 50%, rgba(24,60,41,1) 0%, #0f2418 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 52px 32px 32px;
+      overflow: hidden;
+    }
+    #home-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px 200px;
+      pointer-events: none;
+    }
+    #home-hero > * { position: relative; z-index: 1; }
+    #home-logo-wrap {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      background: rgba(238,233,221,0.18);
+      border: 2px solid rgba(238,233,221,0.4);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+    #home-logo-wrap img { width: 56px; height: 56px; object-fit: contain; filter: brightness(0) invert(1); }
+    #home-welcome {
+      color: rgba(238,233,221,0.8);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    #home-name {
+      font-family: 'Playfair Display', serif;
+      color: #eee9dd;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    #home-address {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: rgba(238,233,221,0.7);
+      font-size: 13px;
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    #home-address svg { width: 14px; height: 14px; flex-shrink: 0; }
+    #home-cta {
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(238,233,221,0.6);
+      color: #eee9dd;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 14px 40px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s, transform 0.15s;
+    }
+    #home-cta:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+    #home-cta:active { transform: translateY(0); }
+
+    /* ── FAB ── */
+    #fab {
+      position: absolute;
+      bottom: 80px;
+      right: 16px;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: #183C29;
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(24,60,41,0.35), 0 1px 4px rgba(0,0,0,0.2);
+      z-index: 30;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    #fab:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(24,60,41,0.45); }
+    #fab svg { color: #eee9dd; width: 22px; height: 22px; }
+
+    /* ── INFO Screen ── */
+    #screen-info { background: #fff; }
+    .tile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid #e5e7eb;
+      border-left: 1px solid #e5e7eb;
+    }
+    .tile {
+      border-right: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 28px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      background: #fff;
+      transition: background 0.15s, transform 0.15s;
+      min-height: 120px;
+      text-align: center;
+    }
+    .tile:hover { background: #faf9f7; transform: translateY(-1px); }
+    .tile:active { background: #f4f2ee; transform: translateY(0); }
+    .tile-icon { color: #8a9b8e; width: 36px; height: 36px; }
+    .tile-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #2d4a5e;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── DETAIL Screen ── */
+    #screen-detail { background: #fff; }
+    .detail-content {
+      padding: 24px 20px 40px;
+    }
+    .detail-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #183C29;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      line-height: 1.2;
+    }
+    .detail-content .detail-subtitle {
+      font-size: 12px;
+      color: #8a9b8e;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+    .detail-divider {
+      height: 1px;
+      background: rgba(24,60,41,0.12);
+      margin: 20px 0;
+    }
+    .detail-content p {
+      font-size: 15px;
+      color: #374151;
+      line-height: 1.75;
+      margin: 0 0 14px;
+    }
+    .detail-content ul {
+      padding-left: 0;
+      list-style: none;
+      margin: 0 0 14px;
+    }
+    .detail-content ul li {
+      font-size: 15px;
+      color: #374151;
+      line-height: 1.7;
+      padding: 6px 0 6px 22px;
+      position: relative;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .detail-content ul li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 14px;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #8a9b8e;
+    }
+    .detail-content ol {
+      padding-left: 0;
+      list-style: none;
+      counter-reset: steps;
+      margin: 0 0 14px;
+    }
+    .detail-content ol li {
+      counter-increment: steps;
+      font-size: 15px;
+      color: #374151;
+      line-height: 1.7;
+      padding: 10px 0 10px 40px;
+      position: relative;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .detail-content ol li::before {
+      content: counter(steps);
+      position: absolute;
+      left: 0; top: 8px;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: #183C29;
+      color: #eee9dd;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .info-card {
+      background: #f8f7f4;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .info-card-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8a9b8e;
+      margin-bottom: 4px;
+    }
+    .info-card-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #183C29;
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* ── MAP Screen ── */
+    #screen-map {
+      background: #f4f2ee;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      color: #8a9b8e;
+      text-align: center;
+      padding: 40px;
+    }
+    #screen-map.active { display: flex; }
+    #screen-map svg { width: 48px; height: 48px; opacity: 0.4; }
+    #screen-map p { font-size: 14px; color: #6b7280; }
+
+    /* ── SEARCH Screen ── */
+    #screen-search { background: #fff; padding: 20px; }
+    #search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: #374151;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    #search-input:focus { border-color: #183C29; }
+    .search-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 60px 20px;
+      color: #9ca3af;
+      text-align: center;
+    }
+    .search-empty svg { width: 40px; height: 40px; opacity: 0.3; }
+    .search-empty p { font-size: 14px; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div id="topbar" class="transparent">
+    <div id="topbar-back" onclick="closeDetail()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </div>
+    <img id="topbar-logo" src="brand_assets/logo.png" alt="Thy Oak Houses" />
+    <span id="topbar-title"></span>
+    <div id="topbar-actions">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div id="screens">
+
+    <!-- HOME -->
+    <div id="screen-home" class="screen active">
+      <div id="home-hero">
+        <div id="home-logo-wrap">
+          <img src="brand_assets/logo.png" alt="Logo" />
+        </div>
+        <div id="home-welcome">Welcome to our cottage</div>
+        <div id="home-name">Thy Oak Houses</div>
+        <div id="home-address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Faddersbøl Bro 17, 7700 Thisted DK
+        </div>
+        <button id="home-cta" onclick="showScreen('info')">Get Started</button>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div id="screen-info" class="screen">
+      <div class="tile-grid">
+
+        <div class="tile" onclick="openDetail('welcome')">
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          <div class="tile-label">Welcome</div>
+        </div>
+
+        <div class="tile" onclick="openDetail('before')">
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+          <div class="tile-label">Before You Arrive</div>
+        </div>
+
+        <div class="tile" onclick="openDetail('arrival')">
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <div class="tile-label">Arrival &amp; Getting In</div>
+        </div>
+
+        <div class="tile" onclick="openDetail('about')">
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <div class="tile-label">About the Property</div>
+        </div>
+
+        <div class="tile" onclick="openDetail('practical')">
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M2 12h2M20 12h2"/></svg>
+          <div class="tile-label">Practical Information</div>
+        </div>
+
+        <div class="tile" onclick="openDetail('rules')">
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <div class="tile-label">House Rules &amp; Safety</div>
+        </div>
+
+        <div class="tile" onclick="openDetail('activities')">
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <div class="tile-label">Activities Guide</div>
+        </div>
+
+        <div class="tile" onclick="openDetail('food')">
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="10" x2="12" y2="22"/><path d="M8 10h8"/><path d="M9 6c0 2.761 1.343 4 3 4s3-1.239 3-4"/></svg>
+          <div class="tile-label">Food &amp; Drink Guide</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DETAIL -->
+    <div id="screen-detail" class="screen">
+      <div id="detail-content" class="detail-content"></div>
+    </div>
+
+    <!-- MAP -->
+    <div id="screen-map" class="screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <h3 class="serif" style="color:#183C29;font-size:20px;margin:0;">Map</h3>
+      <p>Interactive map coming soon.<br/>Address: Faddersbøl Bro 17, 7700 Thisted DK</p>
+    </div>
+
+    <!-- SEARCH -->
+    <div id="screen-search" class="screen">
+      <input id="search-input" type="text" placeholder="Search the guide…" />
+      <div class="search-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <p>Type to search across all sections of the guide.</p>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- FAB -->
+  <button id="fab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottomnav">
+    <button class="nav-tab active" id="nav-home" onclick="showScreen('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      HOME
+    </button>
+    <button class="nav-tab" id="nav-info" onclick="showScreen('info')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      INFO
+    </button>
+    <button class="nav-tab" id="nav-map" onclick="showScreen('map')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      MAP
+    </button>
+    <button class="nav-tab" id="nav-search" onclick="showScreen('search')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      SEARCH
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+  // ── Detail content data ──
+  const details = {
+    welcome: {
+      title: 'Welcome',
+      subtitle: 'A personal note from your hosts',
+      html: `
+        <p>We're so glad you chose to stay with us at Thy Oak Houses. Whether you're here to explore the wild Thy National Park, relax by the Limfjord, or simply unwind in the Danish countryside — we hope this place feels like a true home away from home.</p>
+        <p>This guide will walk you through everything you need to know about the property and the local area. Please don't hesitate to reach out if you need anything during your stay.</p>
+        <div class="info-card"><div class="info-card-label">Check-in</div><div class="info-card-value">From 15:00</div></div>
+        <div class="info-card"><div class="info-card-label">Check-out</div><div class="info-card-value">Before 11:00</div></div>
+        <div class="info-card"><div class="info-card-label">WiFi Network</div><div class="info-card-value">ThyOakGuest</div></div>
+        <div class="info-card"><div class="info-card-label">WiFi Password</div><div class="info-card-value">OakHouse2024</div></div>
+      `
+    },
+    before: {
+      title: 'Before You Arrive',
+      subtitle: 'Good to know in advance',
+      html: `
+        <p>A few things to help you prepare for a smooth arrival:</p>
+        <ul>
+          <li>The property is located on a gravel road — suitable for all vehicles.</li>
+          <li>Nearest supermarket (Netto) is 8 km away in Thisted town centre.</li>
+          <li>We recommend stocking up on groceries before arriving, especially for weekend stays.</li>
+          <li>There is free parking directly on the property.</li>
+          <li>Pets are welcome — please let us know in advance.</li>
+          <li>Smoking is not permitted inside the property.</li>
+        </ul>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Getting Here</h3>
+        <p>The property is approximately 15 minutes from Thisted and 45 minutes from Aalborg Airport.</p>
+        <div class="info-card"><div class="info-card-label">Address</div><div class="info-card-value" style="font-size:15px;">Faddersbøl Bro 17, 7700 Thisted DK</div></div>
+      `
+    },
+    arrival: {
+      title: 'Arrival & Getting In',
+      subtitle: 'Access & parking',
+      html: `
+        <p>Follow these steps to access the property on arrival:</p>
+        <ol>
+          <li>Turn onto the gravel road signposted "Faddersbøl Bro" and follow it to the end.</li>
+          <li>Park in the gravel area to the right of the main building.</li>
+          <li>The key lockbox is located beside the front door, on the left-hand post.</li>
+          <li>Enter the code <strong>1234</strong> (placeholder — your actual code will be sent before arrival).</li>
+          <li>Turn the handle and collect your key. Please return it to the lockbox on check-out.</li>
+        </ol>
+        <div class="detail-divider"></div>
+        <div class="info-card"><div class="info-card-label">Lockbox Code</div><div class="info-card-value">••••</div></div>
+        <div class="info-card"><div class="info-card-label">Parking</div><div class="info-card-value">Free, on-site</div></div>
+      `
+    },
+    about: {
+      title: 'About the Property',
+      subtitle: 'Your space',
+      html: `
+        <p>Thy Oak Houses is a traditional Danish farmhouse set within a private woodland plot, offering complete peace and seclusion while being just a short drive from Thisted and the coast.</p>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">What's Included</h3>
+        <ul>
+          <li>Full kitchen with oven, hob, fridge/freezer, and dishwasher</li>
+          <li>Wood-burning stove in the living room (firewood provided)</li>
+          <li>Fast WiFi throughout</li>
+          <li>Smart TV with Netflix</li>
+          <li>Washing machine and dryer</li>
+          <li>Private garden with outdoor furniture and BBQ</li>
+          <li>Bikes available for guest use</li>
+          <li>Cot and high chair available on request</li>
+        </ul>
+      `
+    },
+    practical: {
+      title: 'Practical Information',
+      subtitle: 'Useful details for your stay',
+      html: `
+        <div class="info-card"><div class="info-card-label">WiFi Network</div><div class="info-card-value">ThyOakGuest</div></div>
+        <div class="info-card"><div class="info-card-label">WiFi Password</div><div class="info-card-value">OakHouse2024</div></div>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Bins & Recycling</h3>
+        <ul>
+          <li>General waste — brown bin to the left of the garage</li>
+          <li>Recycling — blue bin for glass, paper, and plastics</li>
+          <li>Collection day is Wednesday morning</li>
+        </ul>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Heating</h3>
+        <p>The property has underfloor heating throughout. The thermostat is located in the hallway — please keep it between 19–22°C. The wood stove can be used in the evenings; a starter kit is provided.</p>
+      `
+    },
+    rules: {
+      title: 'House Rules & Safety',
+      subtitle: 'Please read before your stay',
+      html: `
+        <ul>
+          <li>No smoking inside the property</li>
+          <li>Quiet hours: 22:00 – 08:00</li>
+          <li>Maximum occupancy: [X] guests</li>
+          <li>Pets welcome — please keep them off the furniture</li>
+          <li>No parties or events without prior approval</li>
+          <li>Please lock all doors and windows when leaving</li>
+        </ul>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Safety</h3>
+        <ul>
+          <li>Fire extinguisher is located under the kitchen sink</li>
+          <li>Smoke alarms are fitted in all rooms — do not remove batteries</li>
+          <li>First aid kit is in the bathroom cabinet</li>
+          <li>Emergency exit via the rear garden door</li>
+        </ul>
+        <div class="detail-divider"></div>
+        <div class="info-card"><div class="info-card-label">Emergency Services (DK)</div><div class="info-card-value">112</div></div>
+        <div class="info-card"><div class="info-card-label">Non-emergency Police</div><div class="info-card-value">114</div></div>
+      `
+    },
+    activities: {
+      title: 'Activities Guide',
+      subtitle: 'Things to do nearby',
+      html: `
+        <p>The Thy region is one of Denmark's most unspoilt — here are some of our favourite things to do nearby:</p>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Nature</h3>
+        <ul>
+          <li><strong>Thy National Park</strong> — Denmark's first national park, 10 min drive</li>
+          <li><strong>Agger Tange</strong> — dramatic sand spit between Limfjord and North Sea</li>
+          <li><strong>Hanstholm Beach</strong> — wide, wild beach, 20 min drive</li>
+          <li><strong>Cycling trails</strong> — bikes available from the property</li>
+        </ul>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Culture</h3>
+        <ul>
+          <li><strong>WWII Bunker Museum</strong> — Hanstholm, 20 min drive</li>
+          <li><strong>Thisted Museum</strong> — local history, town centre</li>
+          <li><strong>Vorupør Fishing Village</strong> — traditional boats still launched from the beach</li>
+        </ul>
+      `
+    },
+    food: {
+      title: 'Food & Drink Guide',
+      subtitle: 'Local favourites',
+      html: `
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Restaurants</h3>
+        <ul>
+          <li><strong>Restaurant Limfjorden</strong> — fresh fish, Thisted harbour, 15 min</li>
+          <li><strong>Café Bredgade</strong> — relaxed lunch spot, town centre</li>
+          <li><strong>Vorupør Kro</strong> — classic Danish inn, 25 min drive</li>
+        </ul>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Coffee</h3>
+        <ul>
+          <li><strong>Café Dolce</strong> — best coffee in Thisted, town centre</li>
+          <li><strong>Havnekafeen</strong> — harbour views, good pastries</li>
+        </ul>
+        <div class="detail-divider"></div>
+        <h3 style="font-family:'Playfair Display',serif;color:#183C29;font-size:18px;margin:0 0 12px;">Groceries</h3>
+        <ul>
+          <li><strong>Netto Thisted</strong> — 8 km, open daily</li>
+          <li><strong>Meny Thisted</strong> — larger selection, 10 km</li>
+          <li><strong>Thisted Bryghus</strong> — local craft beer, worth a visit!</li>
+        </ul>
+      `
+    }
+  };
+
+  // ── State ──
+  let currentScreen = 'home';
+  let previousScreen = null;
+
+  // ── Screen switching ──
+  function showScreen(name) {
+    // Hide all
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+    // Show target
+    document.getElementById('screen-' + name).classList.add('active');
+
+    const navTab = document.getElementById('nav-' + name);
+    if (navTab) navTab.classList.add('active');
+
+    // Topbar appearance
+    const topbar = document.getElementById('topbar');
+    const backBtn = document.getElementById('topbar-back');
+    const logo = document.getElementById('topbar-logo');
+    const title = document.getElementById('topbar-title');
+    const actions = document.getElementById('topbar-actions');
+
+    if (name === 'home') {
+      topbar.classList.add('transparent');
+      backBtn.style.display = 'none';
+      logo.style.display = 'block';
+      title.classList.remove('visible');
+      actions.style.display = 'flex';
+    } else if (name === 'detail') {
+      topbar.classList.remove('transparent');
+      backBtn.style.display = 'flex';
+      logo.style.display = 'none';
+      actions.style.display = 'none';
+    } else {
+      topbar.classList.remove('transparent');
+      backBtn.style.display = 'none';
+      logo.style.display = 'block';
+      title.classList.remove('visible');
+      actions.style.display = 'flex';
+    }
+
+    currentScreen = name;
+  }
+
+  function openDetail(key) {
+    previousScreen = currentScreen;
+    const d = details[key];
+    if (!d) return;
+
+    document.getElementById('detail-content').innerHTML = `
+      <h2>${d.title}</h2>
+      <div class="detail-subtitle">${d.subtitle}</div>
+      <div class="detail-divider"></div>
+      ${d.html}
+    `;
+
+    showScreen('detail');
+    document.getElementById('topbar-title').textContent = d.title;
+    document.getElementById('topbar-title').classList.add('visible');
+
+    // Keep parent nav tab active
+    if (previousScreen && previousScreen !== 'detail') {
+      const navTab = document.getElementById('nav-' + previousScreen);
+      if (navTab) navTab.classList.add('active');
+    }
+  }
+
+  function closeDetail() {
+    showScreen(previousScreen || 'info');
+  }
+
+  // Init
+  showScreen('home');
+</script>
+</body>
+</html>

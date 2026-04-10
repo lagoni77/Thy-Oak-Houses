@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thy Oak Houses — Gæstekort</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; padding: 20px; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #21262d; padding-bottom: 14px; margin-bottom: 14px; }
+  h1 { font-size: 20px; font-weight: 600; color: #f0f6fc; }
+  .subtitle { font-size: 11px; color: #4a6080; letter-spacing: 0.08em; margin-top: 3px; }
+
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat { background: #161b22; border: 1px solid #21262d; border-radius: 8px; padding: 6px 14px; }
+  .stat-label { font-size: 9px; color: #4a6080; text-transform: uppercase; letter-spacing: 0.1em; }
+  .stat-value { font-size: 13px; font-weight: 600; color: #f0f6fc; margin-top: 1px; }
+
+  #filters { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filter-btn { padding: 3px 10px; border-radius: 20px; border: 1px solid #21262d; background: transparent; color: #4a6080; font-size: 11px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+
+  #map { height: 520px; border-radius: 12px; border: 1px solid #21262d; }
+
+  #legend { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #4a6080; cursor: pointer; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .leaflet-popup-content-wrapper {
+    background: #0d1117 !important;
+    border: 1px solid #30363d !important;
+    color: #e6edf3 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important;
+  }
+  .leaflet-popup-tip { background: #0d1117 !important; }
+  .leaflet-popup-content { margin: 10px 14px !important; }
+  .pop-city { font-size: 15px; font-weight: 600; color: #f0f6fc; }
+  .pop-country { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
+  .pop-stats { font-size: 13px; color: #c9d1d9; line-height: 1.9; }
+
+  .leaflet-control-zoom a { background: #161b22 !important; color: #e6edf3 !important; border-color: #30363d !important; }
+  .leaflet-control-attribution { background: rgba(13,17,23,0.8) !important; color: #4a6080 !important; }
+  .leaflet-control-attribution a { color: #4a6080 !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🌲 Thy Oak Houses — Gæstekort</h1>
+    <p class="subtitle">121 BOOKINGER · 80 BYER · 14 LANDE</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Gæster</div><div class="stat-value" id="s-guests">121</div></div>
+    <div class="stat"><div class="stat-label">Top by</div><div class="stat-value" id="s-top">Hamborg (17)</div></div>
+    <div class="stat"><div class="stat-label">Bedst kr/book</div><div class="stat-value" id="s-kr">Kiel · 4.082 kr</div></div>
+  </div>
+</div>
+
+<div id="filters"></div>
+<div style="display:flex;gap:14px;align-items:flex-start;">
+  <div style="flex:1;min-width:0;">
+    <div id="map"></div>
+  </div>
+  <div id="leaderboard" style="width:200px;flex-shrink:0;background:#161b22;border:1px solid #21262d;border-radius:12px;padding:14px;"></div>
+</div>
+<div id="legend"></div>
+
+<script>
+// ============================================================
+// DATA — opdater denne sektion når du får nye bookinger
+// ============================================================
+const GUESTS = [
+  {city:"Hamborg",     country:"Tyskland", lat:53.5511, lng:9.9937,  count:17, nights:4.1, kr:2794},
+  {city:"København",   country:"Danmark",  lat:55.6761, lng:12.5683, count:8,  nights:2.6, kr:2040},
+  {city:"Aarhus",      country:"Danmark",  lat:56.1629, lng:10.2039, count:7,  nights:2.3, kr:1419},
+  {city:"Kiel",        country:"Tyskland", lat:54.3233, lng:10.1228, count:5,  nights:4.4, kr:4082},
+  {city:"Aalborg",     country:"Danmark",  lat:57.0480, lng:9.9217,  count:5,  nights:2.6, kr:2080},
+  {city:"Rungsted",    country:"Danmark",  lat:55.8833, lng:12.5500, count:3,  nights:3.7, kr:4039},
+  {city:"Oegstgeest",  country:"Holland",  lat:52.1833, lng:4.4667,  count:3,  nights:3.3, kr:3587},
+  {city:"München",     country:"Tyskland", lat:48.1351, lng:11.5820, count:3,  nights:3.3, kr:2067},
+  {city:"Berlin",      country:"Tyskland", lat:52.5200, lng:13.4050, count:3,  nights:4.0, kr:1928},
+  {city:"Flensborg",   country:"Tyskland", lat:54.7835, lng:9.4360,  count:3,  nights:3.0, kr:1344},
+  {city:"Unterlunkhofen", country:"Schweiz", lat:47.3667, lng:8.3167, count:3, nights:3.7, kr:1416},
+  {city:"Wegberg",     country:"Tyskland", lat:51.1333, lng:6.2833,  count:2,  nights:0,   kr:0},
+  {city:"Hjerting",    country:"Danmark",  lat:55.4667, lng:8.3833,  count:2,  nights:0,   kr:0},
+  {city:"Næstved",     country:"Danmark",  lat:55.2333, lng:11.7667, count:2,  nights:0,   kr:0},
+  {city:"Viborg",      country:"Danmark",  lat:56.4516, lng:9.4036,  count:2,  nights:0,   kr:0},
+  {city:"Rostock",     country:"Tyskland", lat:54.0887, lng:12.0991, count:2,  nights:0,   kr:0},
+  {city:"Stuttgart",   country:"Tyskland", lat:48.7758, lng:9.1829,  count:1,  nights:0,   kr:0},
+  {city:"Lübeck",      country:"Tyskland", lat:53.8655, lng:10.6866, count:1,  nights:0,   kr:0},
+  {city:"Hannover",    country:"Tyskland", lat:52.3759, lng:9.7320,  count:1,  nights:0,   kr:0},
+  {city:"Bremen",      country:"Tyskland", lat:53.0793, lng:8.8017,  count:1,  nights:0,   kr:0},
+  {city:"Köln",        country:"Tyskland", lat:50.9333, lng:6.9603,  count:1,  nights:0,   kr:0},
+  {city:"Mainz",       country:"Tyskland", lat:49.9929, lng:8.2742,  count:1,  nights:0,   kr:0},
+  {city:"Darmstadt",   country:"Tyskland", lat:49.8728, lng:8.6500,  count:1,  nights:0,   kr:0},
+  {city:"Erlangen",    country:"Tyskland", lat:49.5897, lng:11.0078, count:1,  nights:0,   kr:0},
+  {city:"Mühldorf",    country:"Tyskland", lat:48.2500, lng:12.5167, count:1,  nights:0,   kr:0},
+  {city:"Bargteheide", country:"Tyskland", lat:53.7333, lng:10.2667, count:1,  nights:0,   kr:0},
+  {city:"Fehmarn",     country:"Tyskland", lat:54.4333, lng:11.1833, count:1,  nights:0,   kr:0},
+  {city:"Nordhastedt", country:"Tyskland", lat:54.2000, lng:9.1667,  count:1,  nights:0,   kr:0},
+  {city:"Hürup",       country:"Tyskland", lat:54.7667, lng:9.5333,  count:1,  nights:0,   kr:0},
+  {city:"Hjørring",    country:"Danmark",  lat:57.4667, lng:9.9833,  count:1,  nights:0,   kr:0},
+  {city:"Dronninglund",country:"Danmark",  lat:57.1500, lng:10.3000, count:1,  nights:0,   kr:0},
+  {city:"Vodskov",     country:"Danmark",  lat:57.1333, lng:9.9333,  count:1,  nights:0,   kr:0},
+  {city:"Hadsund",     country:"Danmark",  lat:56.7167, lng:10.1167, count:1,  nights:0,   kr:0},
+  {city:"Horsens",     country:"Danmark",  lat:55.8600, lng:9.8500,  count:1,  nights:0,   kr:0},
+  {city:"Silkeborg",   country:"Danmark",  lat:56.1667, lng:9.5500,  count:1,  nights:0,   kr:0},
+  {city:"Sørvad",      country:"Danmark",  lat:56.3667, lng:8.7500,  count:1,  nights:0,   kr:0},
+  {city:"Varde",       country:"Danmark",  lat:55.6167, lng:8.4833,  count:1,  nights:0,   kr:0},
+  {city:"Svendborg",   country:"Danmark",  lat:55.0667, lng:10.6000, count:1,  nights:0,   kr:0},
+  {city:"Kerteminde",  country:"Danmark",  lat:55.4500, lng:10.6667, count:1,  nights:0,   kr:0},
+  {city:"Glostrup",    country:"Danmark",  lat:55.6667, lng:12.3833, count:1,  nights:0,   kr:0},
+  {city:"Skovlunde",   country:"Danmark",  lat:55.7167, lng:12.4000, count:1,  nights:0,   kr:0},
+  {city:"Wien",        country:"Østrig",   lat:48.2082, lng:16.3738, count:1,  nights:0,   kr:0},
+  {city:"Graz",        country:"Østrig",   lat:47.0707, lng:15.4395, count:1,  nights:0,   kr:0},
+  {city:"Bern",        country:"Schweiz",  lat:46.9481, lng:7.4458,  count:1,  nights:0,   kr:0},
+  {city:"Aarau",       country:"Schweiz",  lat:47.3920, lng:8.0510,  count:1,  nights:0,   kr:0},
+  {city:"Wald",        country:"Schweiz",  lat:47.2833, lng:8.9167,  count:1,  nights:0,   kr:0},
+  {city:"Vincennes",   country:"Frankrig", lat:48.8477, lng:2.4390,  count:1,  nights:0,   kr:0},
+  {city:"Tilburg",     country:"Holland",  lat:51.5555, lng:5.0919,  count:1,  nights:0,   kr:0},
+  {city:"Rotterdam",   country:"Holland",  lat:51.9244, lng:4.4777,  count:1,  nights:0,   kr:0},
+  {city:"Eindhoven",   country:"Holland",  lat:51.4416, lng:5.4697,  count:1,  nights:0,   kr:0},
+  {city:"Gerpinnes",   country:"Belgien",  lat:50.3333, lng:4.5167,  count:1,  nights:0,   kr:0},
+  {city:"Waterloo",    country:"Belgien",  lat:50.7167, lng:4.3997,  count:1,  nights:0,   kr:0},
+  {city:"Helsinki",    country:"Finland",  lat:60.1699, lng:24.9384, count:1,  nights:0,   kr:0},
+  {city:"Edinburgh",   country:"UK",       lat:55.9533, lng:-3.1883, count:1,  nights:0,   kr:0},
+  {city:"Toronto",     country:"Canada",   lat:43.6532, lng:-79.3832,count:1,  nights:0,   kr:0},
+  {city:"Andong-si",   country:"Sydkorea", lat:36.5684, lng:128.7239,count:1,  nights:0,   kr:0},
+  {city:"Oradea",      country:"Rumænien", lat:47.0469, lng:21.9189, count:1,  nights:0,   kr:0},
+];
+
+const OAK = { lat: 57.04, lng: 8.42, name: "Oak House, Thy" };
+
+const COLORS = {
+  "Tyskland":  "#E63946",
+  "Danmark":   "#4895EF",
+  "Schweiz":   "#2A9D8F",
+  "Holland":   "#F4D35E",
+  "Østrig":    "#F4A261",
+  "Belgien":   "#A8DADC",
+  "Frankrig":  "#9B5DE5",
+  "Finland":   "#00BBF9",
+  "UK":        "#80B918",
+  "Canada":    "#FF6B6B",
+  "Sydkorea":  "#C77DFF",
+  "Rumænien":  "#FF9F1C",
+};
+
+// ============================================================
+// KORT — Leaflet setup
+// ============================================================
+const map = L.map('map', { zoomControl: true }).setView([54, 12], 5);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap © CARTO',
+  maxZoom: 14
+}).addTo(map);
+
+// Oak House markør
+const oakIcon = L.divIcon({
+  className: '',
+  html: `<div style="background:#238636;border:2px solid #2ea043;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 0 0 6px rgba(35,134,54,0.15);">🌲</div>`,
+  iconSize: [26, 26], iconAnchor: [13, 13]
+});
+
+L.marker([OAK.lat, OAK.lng], { icon: oakIcon, zIndexOffset: 1000 })
+  .addTo(map)
+  .bindPopup(`
+    <div class="pop-city">Thy Oak Houses</div>
+    <div class="pop-country" style="color:#2ea043;">Thisted, Nordjylland</div>
+    <div class="pop-stats">
+      🌲 Tiny Oak House — 5 km til havet<br>
+      🌊 Ocean Oak House — 1 km til havet
+    </div>
+  `);
+
+let markers = [];
+let lines = [];
+let currentFilter = "Alle";
+
+function render() {
+  markers.forEach(m => map.removeLayer(m));
+  lines.forEach(l => map.removeLayer(l));
+  markers = []; lines = [];
+
+  const shown = currentFilter === "Alle" ? GUESTS : GUESTS.filter(g => g.country === currentFilter);
+
+  shown.forEach(g => {
+    const col = COLORS[g.country] || "#8b949e";
+    const r = g.count >= 10 ? 20 : g.count >= 5 ? 16 : g.count >= 3 ? 13 : g.count === 2 ? 10 : 8;
+
+    // Linje fra Oak House
+    const line = L.polyline([[OAK.lat, OAK.lng], [g.lat, g.lng]], {
+      color: col,
+      weight: g.count >= 5 ? 2 : 1,
+      opacity: g.count >= 5 ? 0.5 : 0.25,
+      dashArray: "5, 8"
+    }).addTo(map);
+    lines.push(line);
+
+    // By-markør
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="
+        background:${col};
+        border-radius:50%;
+        width:${r*2}px;height:${r*2}px;
+        display:flex;align-items:center;justify-content:center;
+        font-size:${r > 12 ? 10 : 9}px;font-weight:600;color:#fff;
+        border:2px solid rgba(255,255,255,0.4);
+        box-shadow:0 2px 8px rgba(0,0,0,0.4);
+        opacity:0.9;
+      ">${g.count > 1 ? g.count : ''}</div>`,
+      iconSize: [r*2, r*2], iconAnchor: [r, r]
+    });
+
+    let popup = `
+      <div class="pop-city">${g.city}</div>
+      <div class="pop-country" style="color:${col};">${g.country}</div>
+      <div class="pop-stats">
+        🧳 <b>${g.count}</b> gæst${g.count > 1 ? 'er' : ''}
+        ${g.nights > 0 ? `<br>🌙 <b>${g.nights}</b> nætter snit` : ''}
+        ${g.kr > 0 ? `<br>💰 <b>${g.kr.toLocaleString('da')} kr</b>/booking` : ''}
+      </div>
+    `;
+
+    const m = L.marker([g.lat, g.lng], { icon })
+      .addTo(map)
+      .bindPopup(popup);
+
+    m.on('mouseover', () => {
+      line.setStyle({ opacity: 0.9, weight: 2.5, dashArray: null });
+      m.openPopup();
+    });
+    m.on('mouseout', () => {
+      line.setStyle({ opacity: g.count >= 5 ? 0.5 : 0.25, weight: g.count >= 5 ? 2 : 1, dashArray: "5, 8" });
+    });
+
+    markers.push(m);
+  });
+
+  // Opdater stats
+  const total = shown.reduce((s, g) => s + g.count, 0);
+  const top = [...shown].sort((a, b) => b.count - a.count)[0];
+  const best = [...shown].filter(g => g.kr > 0).sort((a, b) => b.kr - a.kr)[0];
+  document.getElementById('s-guests').textContent = total;
+  document.getElementById('s-top').textContent = top ? `${top.city} (${top.count})` : '—';
+  document.getElementById('s-kr').textContent = best ? `${best.city} · ${best.kr.toLocaleString('da')} kr` : '—';
+}
+
+// Filterknapper
+const fd = document.getElementById('filters');
+['Alle', ...Object.keys(COLORS)].forEach(c => {
+  // Spring over lande der ikke har gæster
+  if (c !== 'Alle' && !GUESTS.some(g => g.country === c)) return;
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn';
+  btn.textContent = c;
+  const col = COLORS[c] || '#58a6ff';
+  if (c === 'Alle') {
+    btn.style.cssText = `border-color:#58a6ff;background:#58a6ff22;color:#58a6ff;`;
+  }
+  btn.addEventListener('click', () => {
+    currentFilter = c;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.style.borderColor = ''; b.style.background = ''; b.style.color = '';
+    });
+    btn.style.cssText = `border-color:${col};background:${col}22;color:${col};`;
+    render();
+  });
+  fd.appendChild(btn);
+});
+
+// Landeforklaring
+const ld = document.getElementById('legend');
+Object.entries(COLORS).forEach(([c, col]) => {
+  const n = GUESTS.filter(g => g.country === c).reduce((s, g) => s + g.count, 0);
+  if (!n) return;
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  item.innerHTML = `<div class="legend-dot" style="background:${col}"></div>${c} <span style="color:${col};font-weight:600;">${n}</span>`;
+  item.addEventListener('click', () => {
+    currentFilter = currentFilter === c ? 'Alle' : c;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.style.borderColor = ''; b.style.background = ''; b.style.color = '';
+    });
+    render();
+  });
+  ld.appendChild(item);
+});
+
+function renderLeaderboard() {
+  const shown = currentFilter === "Alle" ? GUESTS : GUESTS.filter(g => g.country === currentFilter);
+  const top5 = [...shown].sort((a, b) => b.count - a.count).slice(0, 5);
+  const max = top5[0] ? top5[0].count : 1;
+  const lb = document.getElementById('leaderboard');
+  lb.innerHTML = `
+    <div style="font-size:11px;font-weight:600;color:#4a6080;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">Top 5 byer</div>
+    ${top5.map((g, i) => {
+      const col = COLORS[g.country] || '#8b949e';
+      const pct = Math.round((g.count / max) * 100);
+      const medals = ['🥇','🥈','🥉','4️⃣','5️⃣'];
+      return `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+            <div style="font-size:13px;font-weight:600;color:#f0f6fc;">${medals[i]} ${g.city}</div>
+            <div style="font-size:12px;font-weight:600;color:${col};">${g.count}</div>
+          </div>
+          <div style="background:#21262d;border-radius:4px;height:5px;overflow:hidden;">
+            <div style="background:${col};height:100%;width:${pct}%;border-radius:4px;transition:width 0.4s;"></div>
+          </div>
+          <div style="font-size:10px;color:#4a6080;margin-top:3px;">${g.country}${g.kr > 0 ? ` · ${g.kr.toLocaleString('da')} kr/book` : ''}</div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+const _origRender = render;
+render = function() { _origRender(); renderLeaderboard(); };
+
+render();
+</script>
+</body>
+</html>
