@@ -1,756 +1,595 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thy Oak Houses — Gæstekort</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; padding: 20px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guest Map · Thy Oak Houses</title>
+  <meta name="description" content="See where guests of Thy Oak Houses come from around the world.">
 
-/* ── Header ── */
-.header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #21262d; padding-bottom: 14px; margin-bottom: 14px; }
-h1 { font-size: 20px; font-weight: 600; color: #f0f6fc; }
-.subtitle { font-size: 11px; color: #4a6080; letter-spacing: 0.08em; margin-top: 3px; }
-.stats { display: flex; gap: 8px; flex-wrap: wrap; }
-.stat { background: #161b22; border: 1px solid #21262d; border-radius: 8px; padding: 6px 14px; }
-.stat-label { font-size: 9px; color: #4a6080; text-transform: uppercase; letter-spacing: 0.1em; }
-.stat-value { font-size: 13px; font-weight: 600; color: #f0f6fc; margin-top: 1px; }
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-/* ── Controls bar ── */
-.controls {
-  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-  margin-bottom: 12px; padding: 10px 14px;
-  background: #161b22; border: 1px solid #21262d; border-radius: 10px;
-}
-.date-group { display: flex; align-items: center; gap: 8px; }
-.date-label { font-size: 11px; color: #4a6080; white-space: nowrap; }
-.date-input {
-  background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
-  color: #e6edf3; font-size: 12px; padding: 4px 8px; font-family: inherit; cursor: pointer;
-}
-.date-input:focus { outline: none; border-color: #58a6ff; }
-.date-badge {
-  display: none; background: #1f6feb22; border: 1px solid #1f6feb; color: #58a6ff;
-  border-radius: 20px; font-size: 11px; padding: 2px 10px;
-}
-.date-badge.visible { display: inline-block; }
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-.btn { padding: 5px 14px; border-radius: 6px; border: none; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
-.btn-ghost { background: transparent; color: #4a6080; border: 1px solid #30363d; }
-.btn-ghost:hover { color: #e6edf3; border-color: #58a6ff; }
-.btn-add { background: #238636; color: #fff; margin-left: auto; }
-.btn-add:hover { background: #2ea043; }
-.btn-manage { background: transparent; color: #4a6080; border: 1px solid #30363d; font-size: 12px; }
-.btn-manage:hover { color: #e6edf3; border-color: #58a6ff; }
-.btn-export { background: transparent; color: #4a6080; border: 1px solid #30363d; font-size: 12px; }
-.btn-export:hover { color: #e6edf3; border-color: #58a6ff; }
+  <style>
+    :root {
+      --bg:        #0b1a14;
+      --surface:   #122318;
+      --surface2:  #1a3327;
+      --accent:    #4ade80;
+      --accent2:   #22c55e;
+      --text:      #e8f5ee;
+      --muted:     #7aad8e;
+      --border:    rgba(74,222,128,0.15);
+      --glow:      rgba(74,222,128,0.25);
+    }
 
-/* ── Country filters ── */
-#filters { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
-.filter-btn { padding: 3px 10px; border-radius: 20px; border: 1px solid #21262d; background: transparent; color: #4a6080; font-size: 11px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
-.filter-btn:hover { border-color: #58a6ff; color: #c9d1d9; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── Map ── */
-#map { height: 520px; border-radius: 12px; border: 1px solid #21262d; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-/* ── Legend ── */
-#legend { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
-.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #4a6080; cursor: pointer; }
-.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    /* ── HEADER ── */
+    header {
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11,26,20,0.85);
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 1000;
+    }
 
-/* ── Leaflet overrides ── */
-.leaflet-popup-content-wrapper { background: #0d1117 !important; border: 1px solid #30363d !important; color: #e6edf3 !important; border-radius: 10px !important; box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important; }
-.leaflet-popup-tip { background: #0d1117 !important; }
-.leaflet-popup-content { margin: 10px 14px !important; }
-.pop-city { font-size: 15px; font-weight: 600; color: #f0f6fc; }
-.pop-country { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
-.pop-stats { font-size: 13px; color: #c9d1d9; line-height: 1.9; }
-.leaflet-control-zoom a { background: #161b22 !important; color: #e6edf3 !important; border-color: #30363d !important; }
-.leaflet-control-attribution { background: rgba(13,17,23,0.8) !important; color: #4a6080 !important; }
-.leaflet-control-attribution a { color: #4a6080 !important; }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
 
-/* ── Modal base ── */
-.modal-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(0,0,0,0.75); z-index: 9999;
-  align-items: center; justify-content: center;
-}
-.modal-overlay.open { display: flex; }
-.modal {
-  background: #161b22; border: 1px solid #30363d; border-radius: 14px;
-  padding: 24px; width: 440px; max-width: 96vw; max-height: 92vh; overflow-y: auto;
-}
-.modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 18px; color: #f0f6fc; }
-.form-row { margin-bottom: 14px; }
-.form-row label { display: block; font-size: 11px; color: #4a6080; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
-.form-row input, .form-row select {
-  width: 100%; background: #0d1117; border: 1px solid #30363d;
-  border-radius: 8px; color: #e6edf3; font-size: 13px; padding: 8px 12px; font-family: inherit;
-}
-.form-row input:focus, .form-row select:focus { outline: none; border-color: #58a6ff; }
-.form-row input::placeholder { color: #4a6080; }
-.form-row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
-.geocode-row { display: flex; gap: 8px; }
-.geocode-row input { flex: 1; }
-.geocode-status { font-size: 11px; margin-top: 5px; min-height: 16px; color: #4a6080; }
-.btn-primary { background: #238636; color: #fff; padding: 7px 18px; }
-.btn-primary:hover { background: #2ea043; }
-.btn-danger { background: #da3633; color: #fff; padding: 5px 10px; font-size: 11px; border-radius: 5px; border: none; cursor: pointer; }
-.btn-danger:hover { background: #f85149; }
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent2), #166534);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
 
-/* ── Manage bookings modal ── */
-.booking-list { max-height: 400px; overflow-y: auto; margin-top: 10px; }
-.booking-item {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 0; border-bottom: 1px solid #21262d; font-size: 13px;
-}
-.booking-item:last-child { border-bottom: none; }
-.booking-info { flex: 1; }
-.booking-city { font-weight: 600; color: #f0f6fc; }
-.booking-meta { font-size: 11px; color: #4a6080; margin-top: 2px; }
-.empty-state { text-align: center; padding: 30px; color: #4a6080; font-size: 13px; }
-</style>
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-text span:first-child {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+
+    .logo-text span:last-child {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 32px;
+      background: var(--border);
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .controls-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-right: 4px;
+    }
+
+    .filter-btn {
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent2);
+      border-color: var(--accent2);
+      color: #0b1a14;
+      font-weight: 600;
+    }
+
+    .spacer { flex: 1; }
+
+    .last-updated {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── MAP ── */
+    #map {
+      flex: 1;
+      min-height: 0;
+      z-index: 1;
+    }
+
+    /* Override Leaflet for dark theme */
+    .leaflet-tile-pane { filter: brightness(0.7) saturate(0.6); }
+
+    .leaflet-popup-content-wrapper {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px var(--glow);
+      color: var(--text);
+    }
+
+    .leaflet-popup-tip {
+      background: var(--surface2);
+    }
+
+    .leaflet-popup-close-button {
+      color: var(--muted) !important;
+    }
+
+    .popup-content {
+      padding: 4px 2px;
+      min-width: 180px;
+    }
+
+    .popup-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .popup-row {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .popup-row span { color: var(--text); }
+
+    .popup-location {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── LOADING & ERROR ── */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      gap: 16px;
+      transition: opacity 0.5s ease;
+    }
+
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--surface2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #overlay p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Custom marker */
+    .custom-marker {
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      border: 2px solid #0b1a14;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px var(--glow), 0 4px 12px rgba(0,0,0,0.4);
+      transition: transform 0.2s;
+    }
+
+    .custom-marker:hover { transform: scale(1.3); }
+
+    /* ── FOOTER ── */
+    .footer-strip {
+      padding: 10px 32px;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      header { padding: 14px 16px; }
+      .stats-bar { gap: 12px; }
+      .stat-value { font-size: 18px; }
+      .controls { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+      .footer-strip { padding: 8px 16px; flex-direction: column; gap: 2px; }
+    }
+  </style>
 </head>
 <body>
 
-<!-- ══════════════════════════════════════════
-     HEADER
-════════════════════════════════════════════ -->
-<div class="header">
-  <div>
-    <h1>🌲 Thy Oak Houses — Gæstekort</h1>
-    <p class="subtitle" id="subtitle-text">Indlæser…</p>
-  </div>
-  <div class="stats">
-    <div class="stat"><div class="stat-label">Gæster</div><div class="stat-value" id="s-guests">—</div></div>
-    <div class="stat"><div class="stat-label">Top by</div><div class="stat-value" id="s-top">—</div></div>
-    <div class="stat"><div class="stat-label">Bedst kr/book</div><div class="stat-value" id="s-kr">—</div></div>
-  </div>
+<!-- Loading overlay -->
+<div id="overlay">
+  <div class="spinner"></div>
+  <p>Loading guest data…</p>
 </div>
 
-<!-- ══════════════════════════════════════════
-     CONTROLS
-════════════════════════════════════════════ -->
+<!-- Header -->
+<header>
+  <a class="logo" href="https://thy-oak-houses.vercel.app" target="_blank">
+    <div class="logo-icon">🌿</div>
+    <div class="logo-text">
+      <span>Thy Oak Houses</span>
+      <span>Guest World Map</span>
+    </div>
+  </a>
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value" id="stat-guests">–</div>
+      <div class="stat-label">Guests</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-value" id="stat-countries">–</div>
+      <div class="stat-label">Countries</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-value" id="stat-nights">–</div>
+      <div class="stat-label">Nights hosted</div>
+    </div>
+  </div>
+</header>
+
+<!-- Controls -->
 <div class="controls">
-  <div class="date-group">
-    <span class="date-label">Check-in fra</span>
-    <input type="date" class="date-input" id="date-from">
-    <span class="date-label">til</span>
-    <input type="date" class="date-input" id="date-to">
-    <button class="btn btn-ghost" id="clear-dates" title="Ryd datofilter">✕ Ryd</button>
-    <span class="date-badge" id="date-badge">Filtreret</span>
-  </div>
-  <button class="btn btn-export" id="btn-export" title="Download alle bookinger som JSON">⬇ Eksporter</button>
-  <button class="btn btn-manage" id="btn-manage">📋 Administrer</button>
-  <button class="btn btn-add" id="open-modal">＋ Tilføj gæst</button>
-</div>
-
-<!-- Country filter pills -->
-<div id="filters"></div>
-
-<!-- Map + Leaderboard -->
-<div style="display:flex;gap:14px;align-items:flex-start;">
-  <div style="flex:1;min-width:0;">
-    <div id="map"></div>
-  </div>
-  <div id="leaderboard" style="width:210px;flex-shrink:0;background:#161b22;border:1px solid #21262d;border-radius:12px;padding:14px;"></div>
-</div>
-<div id="legend"></div>
-
-
-<!-- ══════════════════════════════════════════
-     MODAL — ADD GUEST
-════════════════════════════════════════════ -->
-<div class="modal-overlay" id="modal-add">
-  <div class="modal">
-    <h2>➕ Tilføj ny gæst</h2>
-
-    <div class="form-row">
-      <label>By *</label>
-      <div class="geocode-row">
-        <input type="text" id="f-city" placeholder="f.eks. Hamborg">
-        <button class="btn btn-ghost" id="geocode-btn">📍 Find</button>
-      </div>
-      <div class="geocode-status" id="geocode-status"></div>
-    </div>
-
-    <div class="form-row two">
-      <div>
-        <label>Land *</label>
-        <input type="text" id="f-country" placeholder="f.eks. Tyskland">
-      </div>
-      <div>
-        <label>Gæstenavn (valgfri)</label>
-        <input type="text" id="f-name" placeholder="f.eks. Hans Müller">
-      </div>
-    </div>
-
-    <div class="form-row two">
-      <div>
-        <label>Check-in *</label>
-        <input type="date" id="f-checkin">
-      </div>
-      <div>
-        <label>Check-ud *</label>
-        <input type="date" id="f-checkout">
-      </div>
-    </div>
-
-    <div class="form-row two">
-      <div>
-        <label>Pris (kr)</label>
-        <input type="number" id="f-kr" placeholder="f.eks. 3500" min="0">
-      </div>
-      <div>
-        <label>Nætter (auto)</label>
-        <input type="number" id="f-nights" placeholder="Beregnes automatisk" min="1">
-      </div>
-    </div>
-
-    <div class="form-actions">
-      <button class="btn btn-ghost" id="close-add">Annuller</button>
-      <button class="btn btn-primary" id="save-guest">Gem gæst ✓</button>
-    </div>
+  <span class="controls-label">Show:</span>
+  <button class="filter-btn active" id="btn-all"       onclick="setFilter('all')">All time</button>
+  <button class="filter-btn"        id="btn-6months"   onclick="setFilter('6months')">Last 6 months</button>
+  <button class="filter-btn"        id="btn-3months"   onclick="setFilter('3months')">Last 3 months</button>
+  <div class="spacer"></div>
+  <div class="last-updated">
+    <span class="dot"></span>
+    <span id="last-updated-text">Syncing…</span>
   </div>
 </div>
 
+<!-- Map -->
+<div id="map"></div>
 
-<!-- ══════════════════════════════════════════
-     MODAL — MANAGE BOOKINGS
-════════════════════════════════════════════ -->
-<div class="modal-overlay" id="modal-manage">
-  <div class="modal" style="width:520px;">
-    <h2>📋 Nye bookinger</h2>
-    <p style="font-size:12px;color:#4a6080;margin-bottom:14px;">Historiske gæster (121) administreres i kildefilen. Her ses kun bookinger tilføjet via formularen.</p>
-    <div class="booking-list" id="booking-list"></div>
-    <div class="form-actions" style="margin-top:14px;">
-      <button class="btn btn-ghost" id="close-manage">Luk</button>
-    </div>
-  </div>
+<!-- Footer -->
+<div class="footer-strip">
+  <span>Thy Oak Houses · Thy, Denmark</span>
+  <span>Data sourced from Airbnb reservations</span>
 </div>
 
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<!-- ══════════════════════════════════════════
-     JAVASCRIPT
-════════════════════════════════════════════ -->
 <script>
-// ──────────────────────────────────────────
-// HISTORISKE GÆSTER  (aggregeret, ingen datoer)
-// Vises altid, medmindre datofilter er aktivt
-// ──────────────────────────────────────────
-const LEGACY = [
-  {city:"Hamborg",        country:"Tyskland", lat:53.5511, lng:9.9937,  count:17, nights:4.1, kr:2794},
-  {city:"København",      country:"Danmark",  lat:55.6761, lng:12.5683, count:8,  nights:2.6, kr:2040},
-  {city:"Aarhus",         country:"Danmark",  lat:56.1629, lng:10.2039, count:7,  nights:2.3, kr:1419},
-  {city:"Kiel",           country:"Tyskland", lat:54.3233, lng:10.1228, count:5,  nights:4.4, kr:4082},
-  {city:"Aalborg",        country:"Danmark",  lat:57.0480, lng:9.9217,  count:5,  nights:2.6, kr:2080},
-  {city:"Rungsted",       country:"Danmark",  lat:55.8833, lng:12.5500, count:3,  nights:3.7, kr:4039},
-  {city:"Oegstgeest",     country:"Holland",  lat:52.1833, lng:4.4667,  count:3,  nights:3.3, kr:3587},
-  {city:"München",        country:"Tyskland", lat:48.1351, lng:11.5820, count:3,  nights:3.3, kr:2067},
-  {city:"Berlin",         country:"Tyskland", lat:52.5200, lng:13.4050, count:3,  nights:4.0, kr:1928},
-  {city:"Flensborg",      country:"Tyskland", lat:54.7835, lng:9.4360,  count:3,  nights:3.0, kr:1344},
-  {city:"Unterlunkhofen", country:"Schweiz",  lat:47.3667, lng:8.3167,  count:3,  nights:3.7, kr:1416},
-  {city:"Wegberg",        country:"Tyskland", lat:51.1333, lng:6.2833,  count:2,  nights:0,   kr:0},
-  {city:"Hjerting",       country:"Danmark",  lat:55.4667, lng:8.3833,  count:2,  nights:0,   kr:0},
-  {city:"Næstved",        country:"Danmark",  lat:55.2333, lng:11.7667, count:2,  nights:0,   kr:0},
-  {city:"Viborg",         country:"Danmark",  lat:56.4516, lng:9.4036,  count:2,  nights:0,   kr:0},
-  {city:"Rostock",        country:"Tyskland", lat:54.0887, lng:12.0991, count:2,  nights:0,   kr:0},
-  {city:"Stuttgart",      country:"Tyskland", lat:48.7758, lng:9.1829,  count:1,  nights:0,   kr:0},
-  {city:"Lübeck",         country:"Tyskland", lat:53.8655, lng:10.6866, count:1,  nights:0,   kr:0},
-  {city:"Hannover",       country:"Tyskland", lat:52.3759, lng:9.7320,  count:1,  nights:0,   kr:0},
-  {city:"Bremen",         country:"Tyskland", lat:53.0793, lng:8.8017,  count:1,  nights:0,   kr:0},
-  {city:"Köln",           country:"Tyskland", lat:50.9333, lng:6.9603,  count:1,  nights:0,   kr:0},
-  {city:"Mainz",          country:"Tyskland", lat:49.9929, lng:8.2742,  count:1,  nights:0,   kr:0},
-  {city:"Darmstadt",      country:"Tyskland", lat:49.8728, lng:8.6500,  count:1,  nights:0,   kr:0},
-  {city:"Erlangen",       country:"Tyskland", lat:49.5897, lng:11.0078, count:1,  nights:0,   kr:0},
-  {city:"Mühldorf",       country:"Tyskland", lat:48.2500, lng:12.5167, count:1,  nights:0,   kr:0},
-  {city:"Bargteheide",    country:"Tyskland", lat:53.7333, lng:10.2667, count:1,  nights:0,   kr:0},
-  {city:"Fehmarn",        country:"Tyskland", lat:54.4333, lng:11.1833, count:1,  nights:0,   kr:0},
-  {city:"Nordhastedt",    country:"Tyskland", lat:54.2000, lng:9.1667,  count:1,  nights:0,   kr:0},
-  {city:"Hürup",          country:"Tyskland", lat:54.7667, lng:9.5333,  count:1,  nights:0,   kr:0},
-  {city:"Hjørring",       country:"Danmark",  lat:57.4667, lng:9.9833,  count:1,  nights:0,   kr:0},
-  {city:"Dronninglund",   country:"Danmark",  lat:57.1500, lng:10.3000, count:1,  nights:0,   kr:0},
-  {city:"Vodskov",        country:"Danmark",  lat:57.1333, lng:9.9333,  count:1,  nights:0,   kr:0},
-  {city:"Hadsund",        country:"Danmark",  lat:56.7167, lng:10.1167, count:1,  nights:0,   kr:0},
-  {city:"Horsens",        country:"Danmark",  lat:55.8600, lng:9.8500,  count:1,  nights:0,   kr:0},
-  {city:"Silkeborg",      country:"Danmark",  lat:56.1667, lng:9.5500,  count:1,  nights:0,   kr:0},
-  {city:"Sørvad",         country:"Danmark",  lat:56.3667, lng:8.7500,  count:1,  nights:0,   kr:0},
-  {city:"Varde",          country:"Danmark",  lat:55.6167, lng:8.4833,  count:1,  nights:0,   kr:0},
-  {city:"Svendborg",      country:"Danmark",  lat:55.0667, lng:10.6000, count:1,  nights:0,   kr:0},
-  {city:"Kerteminde",     country:"Danmark",  lat:55.4500, lng:10.6667, count:1,  nights:0,   kr:0},
-  {city:"Glostrup",       country:"Danmark",  lat:55.6667, lng:12.3833, count:1,  nights:0,   kr:0},
-  {city:"Skovlunde",      country:"Danmark",  lat:55.7167, lng:12.4000, count:1,  nights:0,   kr:0},
-  {city:"Wien",           country:"Østrig",   lat:48.2082, lng:16.3738, count:1,  nights:0,   kr:0},
-  {city:"Graz",           country:"Østrig",   lat:47.0707, lng:15.4395, count:1,  nights:0,   kr:0},
-  {city:"Bern",           country:"Schweiz",  lat:46.9481, lng:7.4458,  count:1,  nights:0,   kr:0},
-  {city:"Aarau",          country:"Schweiz",  lat:47.3920, lng:8.0510,  count:1,  nights:0,   kr:0},
-  {city:"Wald",           country:"Schweiz",  lat:47.2833, lng:8.9167,  count:1,  nights:0,   kr:0},
-  {city:"Vincennes",      country:"Frankrig", lat:48.8477, lng:2.4390,  count:1,  nights:0,   kr:0},
-  {city:"Tilburg",        country:"Holland",  lat:51.5555, lng:5.0919,  count:1,  nights:0,   kr:0},
-  {city:"Rotterdam",      country:"Holland",  lat:51.9244, lng:4.4777,  count:1,  nights:0,   kr:0},
-  {city:"Eindhoven",      country:"Holland",  lat:51.4416, lng:5.4697,  count:1,  nights:0,   kr:0},
-  {city:"Gerpinnes",      country:"Belgien",  lat:50.3333, lng:4.5167,  count:1,  nights:0,   kr:0},
-  {city:"Waterloo",       country:"Belgien",  lat:50.7167, lng:4.3997,  count:1,  nights:0,   kr:0},
-  {city:"Helsinki",       country:"Finland",  lat:60.1699, lng:24.9384, count:1,  nights:0,   kr:0},
-  {city:"Edinburgh",      country:"UK",       lat:55.9533, lng:-3.1883, count:1,  nights:0,   kr:0},
-  {city:"Toronto",        country:"Canada",   lat:43.6532, lng:-79.3832,count:1,  nights:0,   kr:0},
-  {city:"Andong-si",      country:"Sydkorea", lat:36.5684, lng:128.7239,count:1,  nights:0,   kr:0},
-  {city:"Oradea",         country:"Rumænien", lat:47.0469, lng:21.9189, count:1,  nights:0,   kr:0},
-];
+  // ─────────────────────────────────────────────────────────────
+  // CONFIGURATION — Replace with your deployed Apps Script URL
+  // ─────────────────────────────────────────────────────────────
+  const API_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+  // Example: 'https://script.google.com/macros/s/AKfycbx.../exec'
 
-const COLORS = {
-  "Tyskland":  "#E63946",
-  "Danmark":   "#4895EF",
-  "Schweiz":   "#2A9D8F",
-  "Holland":   "#F4D35E",
-  "Østrig":    "#F4A261",
-  "Belgien":   "#A8DADC",
-  "Frankrig":  "#9B5DE5",
-  "Finland":   "#00BBF9",
-  "UK":        "#80B918",
-  "Canada":    "#FF6B6B",
-  "Sydkorea":  "#C77DFF",
-  "Rumænien":  "#FF9F1C",
-};
+  // ─────────────────────────────────────────────────────────────
+  // MAP SETUP
+  // ─────────────────────────────────────────────────────────────
+  const map = L.map('map', {
+    center: [48, 15],
+    zoom: 3,
+    zoomControl: true,
+    attributionControl: true
+  });
 
-const OAK     = { lat: 57.04, lng: 8.42 };
-const LS_KEY  = 'thyoak_bookings_v2';
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/">OpenStreetMap</a>',
+    maxZoom: 18
+  }).addTo(map);
 
-// ──────────────────────────────────────────
-// LOCALSTORAGE
-// ──────────────────────────────────────────
-function loadBookings() {
-  try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
-  catch { return []; }
-}
-function saveBookings(list) {
-  localStorage.setItem(LS_KEY, JSON.stringify(list));
-}
+  // ─────────────────────────────────────────────────────────────
+  // STATE
+  // ─────────────────────────────────────────────────────────────
+  let allGuests   = [];   // full dataset from API
+  let activeFilter = 'all';
+  let markers      = [];
 
-// ──────────────────────────────────────────
-// AGGREGERING — merge legacy + nye bookinger
-// ──────────────────────────────────────────
-function getDisplayData(dateFrom, dateTo, countryFilter) {
-  const bookings    = loadBookings();
-  const dateActive  = dateFrom || dateTo;
-  const cityMap     = {};
+  // ─────────────────────────────────────────────────────────────
+  // FILTER LOGIC
+  // ─────────────────────────────────────────────────────────────
+  function setFilter(filter) {
+    activeFilter = filter;
 
-  function addCity(city, country, lat, lng, count, nights, kr) {
-    const key = `${city.toLowerCase()}|${country.toLowerCase()}`;
-    if (!cityMap[key]) {
-      cityMap[key] = { city, country, lat, lng, count: 0, nightsSum: 0, nightsN: 0, krSum: 0, krN: 0 };
+    // Update button states
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + filter).classList.add('active');
+
+    renderMap(getFilteredGuests());
+  }
+
+  function getFilteredGuests() {
+    if (activeFilter === 'all') return allGuests;
+
+    const now      = new Date();
+    const months   = activeFilter === '6months' ? 6 : 3;
+    const cutoff   = new Date(now);
+    cutoff.setMonth(cutoff.getMonth() - months);
+
+    return allGuests.filter(g => {
+      const checkIn = new Date(g.CheckIn);
+      return checkIn >= cutoff;
+    });
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // RENDER MARKERS
+  // ─────────────────────────────────────────────────────────────
+  function renderMap(guests) {
+    // Clear existing markers
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+
+    guests.forEach(guest => {
+      const lat = parseFloat(guest.Lat);
+      const lng = parseFloat(guest.Lng);
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      // Custom round marker
+      const icon = L.divIcon({
+        className: '',
+        html: '<div class="custom-marker"></div>',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        popupAnchor: [0, -14]
+      });
+
+      const nights  = calcNights(guest.CheckIn, guest.CheckOut);
+      const checkIn = formatDate(guest.CheckIn);
+      const checkOut = formatDate(guest.CheckOut);
+
+      const popup = `
+        <div class="popup-content">
+          <div class="popup-name">👤 ${escHtml(guest.Name)}</div>
+          <div class="popup-row">📅 <span>${checkIn} → ${checkOut}</span></div>
+          <div class="popup-row">🌙 <span>${nights} night${nights !== 1 ? 's' : ''}</span></div>
+          <div class="popup-location">📍 ${escHtml(guest.Location)}</div>
+        </div>`;
+
+      const marker = L.marker([lat, lng], { icon })
+        .bindPopup(popup)
+        .addTo(map);
+
+      markers.push(marker);
+    });
+
+    updateStats(guests);
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // STATS
+  // ─────────────────────────────────────────────────────────────
+  function updateStats(guests) {
+    const countries = new Set(guests.map(g => {
+      // Rough country extraction from location string (last part after comma)
+      const parts = g.Location.split(',');
+      return parts[parts.length - 1].trim();
+    }));
+
+    const totalNights = guests.reduce((sum, g) => {
+      return sum + calcNights(g.CheckIn, g.CheckOut);
+    }, 0);
+
+    animateCount('stat-guests',   guests.length);
+    animateCount('stat-countries', countries.size);
+    animateCount('stat-nights',   totalNights);
+  }
+
+  function animateCount(id, target) {
+    const el    = document.getElementById(id);
+    const start = parseInt(el.textContent) || 0;
+    const diff  = target - start;
+    const duration = 600;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const ease     = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(start + diff * ease);
+      if (progress < 1) requestAnimationFrame(step);
     }
-    const e = cityMap[key];
-    e.count += count;
-    if (nights > 0) { e.nightsSum += nights * count; e.nightsN += count; }
-    if (kr     > 0) { e.krSum     += kr     * count; e.krN     += count; }
+    requestAnimationFrame(step);
   }
 
-  // Legacy: kun vist når INGEN datofilter er sat
-  if (!dateActive) {
-    LEGACY.forEach(g => {
-      if (countryFilter !== 'Alle' && g.country !== countryFilter) return;
-      addCity(g.city, g.country, g.lat, g.lng, g.count, g.nights || 0, g.kr || 0);
-    });
+  // ─────────────────────────────────────────────────────────────
+  // HELPERS
+  // ─────────────────────────────────────────────────────────────
+  function calcNights(checkIn, checkOut) {
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const d1 = new Date(checkIn);
+    const d2 = new Date(checkOut);
+    if (isNaN(d1) || isNaN(d2)) return 0;
+    return Math.max(0, Math.round((d2 - d1) / msPerDay));
   }
 
-  // Nye bookinger: filtrer på check-in dato
-  bookings.forEach(b => {
-    if (countryFilter !== 'Alle' && b.country !== countryFilter) return;
-    if (dateFrom && b.checkIn < dateFrom) return;
-    if (dateTo   && b.checkIn > dateTo)   return;
-    addCity(b.city, b.country, b.lat, b.lng, 1, b.nights || 0, b.kr || 0);
-  });
+  function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
 
-  return Object.values(cityMap).map(e => ({
-    ...e,
-    nights: e.nightsN > 0 ? +(e.nightsSum / e.nightsN).toFixed(1) : 0,
-    kr:     e.krN     > 0 ? Math.round(e.krSum     / e.krN)        : 0,
-  }));
-}
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-// ──────────────────────────────────────────
-// LEAFLET KORT
-// ──────────────────────────────────────────
-const leafMap = L.map('map', { zoomControl: true }).setView([54, 12], 5);
+  // ─────────────────────────────────────────────────────────────
+  // FETCH DATA
+  // ─────────────────────────────────────────────────────────────
+  async function loadGuests() {
+    try {
+      // If no API URL set yet, use demo data
+      if (API_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE') {
+        allGuests = getDemoData();
+        renderMap(allGuests);
+        document.getElementById('last-updated-text').textContent = 'Demo mode — connect your Google Sheet';
+        return;
+      }
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '© OpenStreetMap © CARTO', maxZoom: 14
-}).addTo(leafMap);
+      const res  = await fetch(API_URL);
+      const data = await res.json();
+      allGuests  = Array.isArray(data) ? data : (data.guests || []);
 
-const oakIcon = L.divIcon({
-  className: '',
-  html: `<div style="background:#238636;border:2px solid #2ea043;border-radius:50%;width:26px;height:26px;
-         display:flex;align-items:center;justify-content:center;font-size:14px;
-         box-shadow:0 0 0 6px rgba(35,134,54,0.18);">🌲</div>`,
-  iconSize: [26, 26], iconAnchor: [13, 13]
-});
+      renderMap(getFilteredGuests());
+      document.getElementById('last-updated-text').textContent =
+        'Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-L.marker([OAK.lat, OAK.lng], { icon: oakIcon, zIndexOffset: 1000 })
-  .addTo(leafMap)
-  .bindPopup(`
-    <div class="pop-city">Thy Oak Houses</div>
-    <div class="pop-country" style="color:#2ea043;">Thisted, Nordjylland</div>
-    <div class="pop-stats">
-      🌲 Tiny Oak House — 5 km til havet<br>
-      🌊 Ocean Oak House — 1 km til havet
-    </div>`);
-
-let mapMarkers = [], mapLines = [];
-let currentFilter = 'Alle';
-
-function render() {
-  mapMarkers.forEach(m => leafMap.removeLayer(m));
-  mapLines.forEach(l => leafMap.removeLayer(l));
-  mapMarkers = []; mapLines = [];
-
-  const dateFrom  = document.getElementById('date-from').value;
-  const dateTo    = document.getElementById('date-to').value;
-  const dateActive = dateFrom || dateTo;
-  const shown     = getDisplayData(dateFrom, dateTo, currentFilter);
-
-  // Update date badge
-  document.getElementById('date-badge').classList.toggle('visible', !!dateActive);
-
-  shown.forEach(g => {
-    const col = COLORS[g.country] || '#8b949e';
-    const r   = g.count >= 10 ? 20 : g.count >= 5 ? 16 : g.count >= 3 ? 13 : g.count === 2 ? 10 : 8;
-
-    const line = L.polyline([[OAK.lat, OAK.lng], [g.lat, g.lng]], {
-      color: col,
-      weight:    g.count >= 5 ? 2 : 1,
-      opacity:   g.count >= 5 ? 0.5 : 0.25,
-      dashArray: '5,8'
-    }).addTo(leafMap);
-    mapLines.push(line);
-
-    const icon = L.divIcon({
-      className: '',
-      html: `<div style="
-        background:${col};border-radius:50%;
-        width:${r*2}px;height:${r*2}px;
-        display:flex;align-items:center;justify-content:center;
-        font-size:${r > 12 ? 10 : 9}px;font-weight:600;color:#fff;
-        border:2px solid rgba(255,255,255,0.4);
-        box-shadow:0 2px 8px rgba(0,0,0,0.4);opacity:0.9;
-      ">${g.count > 1 ? g.count : ''}</div>`,
-      iconSize: [r*2, r*2], iconAnchor: [r, r]
-    });
-
-    const popup = `
-      <div class="pop-city">${g.city}</div>
-      <div class="pop-country" style="color:${col};">${g.country}</div>
-      <div class="pop-stats">
-        🧳 <b>${g.count}</b> gæst${g.count > 1 ? 'er' : ''}
-        ${g.nights > 0 ? `<br>🌙 <b>${g.nights}</b> nætter snit` : ''}
-        ${g.kr     > 0 ? `<br>💰 <b>${g.kr.toLocaleString('da')} kr</b>/booking` : ''}
-      </div>`;
-
-    const m = L.marker([g.lat, g.lng], { icon }).addTo(leafMap).bindPopup(popup);
-
-    m.on('mouseover', () => {
-      line.setStyle({ opacity: 0.9, weight: 2.5, dashArray: null });
-      m.openPopup();
-    });
-    m.on('mouseout', () => {
-      line.setStyle({ opacity: g.count >= 5 ? 0.5 : 0.25, weight: g.count >= 5 ? 2 : 1, dashArray: '5,8' });
-    });
-    mapMarkers.push(m);
-  });
-
-  // Stats
-  const total     = shown.reduce((s, g) => s + g.count, 0);
-  const top       = [...shown].sort((a, b) => b.count - a.count)[0];
-  const best      = [...shown].filter(g => g.kr > 0).sort((a, b) => b.kr - a.kr)[0];
-  const countries = new Set(shown.map(g => g.country)).size;
-
-  document.getElementById('s-guests').textContent = total;
-  document.getElementById('s-top').textContent    = top  ? `${top.city} (${top.count})`               : '—';
-  document.getElementById('s-kr').textContent     = best ? `${best.city} · ${best.kr.toLocaleString('da')} kr` : '—';
-
-  const filterNote = dateActive ? ' · DATO-FILTER AKTIV' : '';
-  document.getElementById('subtitle-text').textContent =
-    `${total} BOOKINGER · ${shown.length} BYER · ${countries} LANDE${filterNote}`;
-
-  renderLeaderboard(shown);
-}
-
-function renderLeaderboard(shown) {
-  const top5 = [...shown].sort((a, b) => b.count - a.count).slice(0, 5);
-  const max  = top5[0]?.count || 1;
-  document.getElementById('leaderboard').innerHTML = `
-    <div style="font-size:11px;font-weight:600;color:#4a6080;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">Top 5 byer</div>
-    ${top5.map((g, i) => {
-      const col  = COLORS[g.country] || '#8b949e';
-      const pct  = Math.round(g.count / max * 100);
-      const medals = ['🥇','🥈','🥉','4️⃣','5️⃣'];
-      return `<div style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-          <div style="font-size:13px;font-weight:600;color:#f0f6fc;">${medals[i]} ${g.city}</div>
-          <div style="font-size:12px;font-weight:600;color:${col};">${g.count}</div>
-        </div>
-        <div style="background:#21262d;border-radius:4px;height:5px;overflow:hidden;">
-          <div style="background:${col};height:100%;width:${pct}%;border-radius:4px;transition:width 0.4s;"></div>
-        </div>
-        <div style="font-size:10px;color:#4a6080;margin-top:3px;">
-          ${g.country}${g.kr > 0 ? ` · ${g.kr.toLocaleString('da')} kr/book` : ''}
-        </div>
-      </div>`;
-    }).join('')}`;
-}
-
-// ──────────────────────────────────────────
-// FILTERKNAPPER
-// ──────────────────────────────────────────
-function buildFilters() {
-  const bookings = loadBookings();
-  const usedCountries = new Set([
-    ...LEGACY.map(g => g.country),
-    ...bookings.map(b => b.country)
-  ]);
-  const fd = document.getElementById('filters');
-  fd.innerHTML = '';
-
-  ['Alle', ...Object.keys(COLORS).filter(c => usedCountries.has(c))].forEach(c => {
-    const btn = document.createElement('button');
-    btn.className = 'filter-btn';
-    btn.textContent = c;
-    const col = COLORS[c] || '#58a6ff';
-    if (c === currentFilter) {
-      btn.style.cssText = `border-color:${col};background:${col}22;color:${col};`;
+    } catch (err) {
+      console.error('Failed to load guest data:', err);
+      document.getElementById('last-updated-text').textContent = 'Error loading data';
+      // Fallback to demo
+      allGuests = getDemoData();
+      renderMap(allGuests);
     }
-    btn.addEventListener('click', () => {
-      currentFilter = c;
-      document.querySelectorAll('.filter-btn').forEach(b => b.style.cssText = '');
-      btn.style.cssText = `border-color:${col};background:${col}22;color:${col};`;
-      render();
-    });
-    fd.appendChild(btn);
-  });
-}
-
-// ──────────────────────────────────────────
-// LEGEND
-// ──────────────────────────────────────────
-function buildLegend() {
-  const bookings = loadBookings();
-  const ld = document.getElementById('legend');
-  ld.innerHTML = '';
-  Object.entries(COLORS).forEach(([c, col]) => {
-    const n = LEGACY.filter(g => g.country === c).reduce((s, g) => s + g.count, 0)
-            + bookings.filter(b => b.country === c).length;
-    if (!n) return;
-    const item = document.createElement('div');
-    item.className = 'legend-item';
-    item.innerHTML = `<div class="legend-dot" style="background:${col}"></div>${c} <span style="color:${col};font-weight:600;">${n}</span>`;
-    item.addEventListener('click', () => {
-      currentFilter = currentFilter === c ? 'Alle' : c;
-      buildFilters();
-      render();
-    });
-    ld.appendChild(item);
-  });
-}
-
-// ──────────────────────────────────────────
-// DATE FILTER
-// ──────────────────────────────────────────
-document.getElementById('date-from').addEventListener('change', render);
-document.getElementById('date-to').addEventListener('change', render);
-document.getElementById('clear-dates').addEventListener('click', () => {
-  document.getElementById('date-from').value = '';
-  document.getElementById('date-to').value   = '';
-  render();
-});
-
-// ──────────────────────────────────────────
-// EXPORT
-// ──────────────────────────────────────────
-document.getElementById('btn-export').addEventListener('click', () => {
-  const data = {
-    exported: new Date().toISOString(),
-    legacy_count: LEGACY.reduce((s, g) => s + g.count, 0),
-    new_bookings: loadBookings()
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a    = document.createElement('a');
-  a.href     = URL.createObjectURL(blob);
-  a.download = `thyoak-bookinger-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-});
-
-// ──────────────────────────────────────────
-// MANAGE MODAL
-// ──────────────────────────────────────────
-function renderManageList() {
-  const bookings = loadBookings();
-  const list     = document.getElementById('booking-list');
-  if (!bookings.length) {
-    list.innerHTML = '<div class="empty-state">Ingen nye bookinger endnu.<br>Brug "Tilføj gæst" for at komme i gang.</div>';
-    return;
   }
-  const sorted = [...bookings].sort((a, b) => (b.checkIn || '').localeCompare(a.checkIn || ''));
-  list.innerHTML = sorted.map(b => {
-    const col = COLORS[b.country] || '#8b949e';
-    const nights = b.nights ? `${b.nights} nætter` : '';
-    const kr     = b.kr     ? `${b.kr.toLocaleString('da')} kr`  : '';
-    const meta   = [b.checkIn, b.checkOut, nights, kr].filter(Boolean).join(' · ');
-    return `<div class="booking-item">
-      <div class="legend-dot" style="background:${col};width:10px;height:10px;"></div>
-      <div class="booking-info">
-        <div class="booking-city">${b.city}${b.name ? ` — ${b.name}` : ''}</div>
-        <div class="booking-meta">${b.country} · ${meta}</div>
-      </div>
-      <button class="btn-danger" onclick="deleteBooking(${b.id})">Slet</button>
-    </div>`;
-  }).join('');
-}
 
-window.deleteBooking = function(id) {
-  if (!confirm('Slet denne booking?')) return;
-  const updated = loadBookings().filter(b => b.id !== id);
-  saveBookings(updated);
-  renderManageList();
-  buildFilters();
-  buildLegend();
-  render();
-};
-
-document.getElementById('btn-manage').addEventListener('click', () => {
-  renderManageList();
-  document.getElementById('modal-manage').classList.add('open');
-});
-document.getElementById('close-manage').addEventListener('click', () => {
-  document.getElementById('modal-manage').classList.remove('open');
-});
-document.getElementById('modal-manage').addEventListener('click', e => {
-  if (e.target === document.getElementById('modal-manage')) document.getElementById('modal-manage').classList.remove('open');
-});
-
-// ──────────────────────────────────────────
-// ADD GUEST MODAL
-// ──────────────────────────────────────────
-let geocodedLat = null, geocodedLng = null;
-
-function resetAddForm() {
-  ['f-city','f-country','f-name','f-checkin','f-checkout','f-kr','f-nights'].forEach(id => {
-    document.getElementById(id).value = '';
-  });
-  document.getElementById('geocode-status').textContent = '';
-  geocodedLat = null; geocodedLng = null;
-}
-
-document.getElementById('open-modal').addEventListener('click', () => {
-  resetAddForm();
-  document.getElementById('modal-add').classList.add('open');
-});
-document.getElementById('close-add').addEventListener('click', () => {
-  document.getElementById('modal-add').classList.remove('open');
-});
-document.getElementById('modal-add').addEventListener('click', e => {
-  if (e.target === document.getElementById('modal-add')) document.getElementById('modal-add').classList.remove('open');
-});
-
-// Auto-calculate nights
-function calcNights() {
-  const ci = document.getElementById('f-checkin').value;
-  const co = document.getElementById('f-checkout').value;
-  if (ci && co) {
-    const diff = Math.round((new Date(co) - new Date(ci)) / 86400000);
-    if (diff > 0) document.getElementById('f-nights').value = diff;
+  // ─────────────────────────────────────────────────────────────
+  // DEMO DATA (shown before the Apps Script is connected)
+  // ─────────────────────────────────────────────────────────────
+  function getDemoData() {
+    return [
+      { Name: 'Emma Nielsen',   CheckIn: '2024-06-15', CheckOut: '2024-06-22', Location: 'Copenhagen, Denmark',  Lat: 55.6761, Lng: 12.5683 },
+      { Name: 'Lars Müller',    CheckIn: '2024-07-01', CheckOut: '2024-07-07', Location: 'Hamburg, Germany',     Lat: 53.5511, Lng: 9.9937 },
+      { Name: 'Sophie Dupont',  CheckIn: '2024-07-10', CheckOut: '2024-07-14', Location: 'Paris, France',        Lat: 48.8566, Lng: 2.3522 },
+      { Name: 'James Wilson',   CheckIn: '2024-08-01', CheckOut: '2024-08-08', Location: 'London, UK',           Lat: 51.5074, Lng: -0.1278 },
+      { Name: 'Anna Kowalski',  CheckIn: '2024-08-15', CheckOut: '2024-08-20', Location: 'Warsaw, Poland',       Lat: 52.2297, Lng: 21.0122 },
+      { Name: 'Pieter van Dam', CheckIn: '2024-09-03', CheckOut: '2024-09-09', Location: 'Amsterdam, Netherlands', Lat: 52.3676, Lng: 4.9041 },
+      { Name: 'Ingrid Olsen',   CheckIn: '2024-09-20', CheckOut: '2024-09-25', Location: 'Oslo, Norway',          Lat: 59.9139, Lng: 10.7522 },
+      { Name: 'Mikael Svensson',CheckIn: '2024-10-01', CheckOut: '2024-10-05', Location: 'Stockholm, Sweden',    Lat: 59.3293, Lng: 18.0686 },
+      { Name: 'Clara Rossi',    CheckIn: '2025-01-12', CheckOut: '2025-01-18', Location: 'Milan, Italy',         Lat: 45.4654, Lng: 9.1859 },
+      { Name: 'Thomas Schmidt', CheckIn: '2025-02-20', CheckOut: '2025-02-24', Location: 'Berlin, Germany',      Lat: 52.5200, Lng: 13.4050 },
+      { Name: 'Mia Hansen',     CheckIn: '2025-03-08', CheckOut: '2025-03-14', Location: 'Aarhus, Denmark',      Lat: 56.1629, Lng: 10.2039 },
+      { Name: 'Luc Martin',     CheckIn: '2025-04-01', CheckOut: '2025-04-06', Location: 'Brussels, Belgium',    Lat: 50.8503, Lng: 4.3517 },
+    ];
   }
-}
-document.getElementById('f-checkin').addEventListener('change', calcNights);
-document.getElementById('f-checkout').addEventListener('change', calcNights);
 
-// Geocode city via Nominatim
-document.getElementById('geocode-btn').addEventListener('click', async () => {
-  const city    = document.getElementById('f-city').value.trim();
-  const country = document.getElementById('f-country').value.trim();
-  const status  = document.getElementById('geocode-status');
-
-  if (!city) { status.style.color = '#f85149'; status.textContent = '⚠️ Skriv en by først.'; return; }
-
-  status.style.color = '#4a6080';
-  status.textContent = '🔍 Søger efter koordinater…';
-  document.getElementById('geocode-btn').disabled = true;
-
-  try {
-    const q   = country ? `${city}, ${country}` : city;
-    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&addressdetails=1`;
-    const res = await fetch(url, { headers: { 'Accept-Language': 'da,en' } });
-    const data = await res.json();
-
-    if (!data.length) {
-      status.style.color = '#f85149';
-      status.textContent = '❌ By ikke fundet — prøv at tilføje landet (f.eks. "Hamborg, Tyskland")';
-      return;
-    }
-
-    const r = data[0];
-    geocodedLat = parseFloat(r.lat);
-    geocodedLng = parseFloat(r.lon);
-
-    // Auto-fill country if empty
-    const addr = r.address || {};
-    const foundCountry = addr.country || '';
-    if (!document.getElementById('f-country').value && foundCountry) {
-      document.getElementById('f-country').value = foundCountry;
-    }
-
-    status.style.color = '#3fb950';
-    status.textContent = `✅ ${r.display_name.split(',').slice(0, 2).join(',')} (${geocodedLat.toFixed(3)}, ${geocodedLng.toFixed(3)})`;
-
-  } catch (err) {
-    status.style.color = '#f85149';
-    status.textContent = '❌ Netværksfejl — prøv igen.';
-  } finally {
-    document.getElementById('geocode-btn').disabled = false;
-  }
-});
-
-// Save guest
-document.getElementById('save-guest').addEventListener('click', () => {
-  const city    = document.getElementById('f-city').value.trim();
-  const country = document.getElementById('f-country').value.trim();
-  const checkIn = document.getElementById('f-checkin').value;
-  const checkOut= document.getElementById('f-checkout').value;
-  const kr      = parseFloat(document.getElementById('f-kr').value)     || 0;
-  const nights  = parseFloat(document.getElementById('f-nights').value) || 0;
-  const name    = document.getElementById('f-name').value.trim();
-
-  if (!city || !country) { alert('By og land er påkrævet.'); return; }
-  if (!checkIn || !checkOut) { alert('Check-in og check-ud dato er påkrævet.'); return; }
-  if (new Date(checkOut) <= new Date(checkIn)) { alert('Check-ud skal være efter check-in.'); return; }
-  if (!geocodedLat) { alert('Klik på 📍 Find for at hente koordinater for byen.'); return; }
-
-  const bookings = loadBookings();
-  bookings.push({
-    id: Date.now(),
-    city, country,
-    lat: geocodedLat, lng: geocodedLng,
-    checkIn, checkOut,
-    nights: nights || Math.round((new Date(checkOut) - new Date(checkIn)) / 86400000),
-    kr, name
+  // ─────────────────────────────────────────────────────────────
+  // INIT
+  // ─────────────────────────────────────────────────────────────
+  loadGuests().then(() => {
+    document.getElementById('overlay').classList.add('hidden');
   });
-  saveBookings(bookings);
 
-  document.getElementById('modal-add').classList.remove('open');
-  buildFilters();
-  buildLegend();
-  render();
-});
-
-// ──────────────────────────────────────────
-// INIT
-// ──────────────────────────────────────────
-buildFilters();
-buildLegend();
-render();
+  // Auto-refresh every 30 minutes
+  setInterval(loadGuests, 30 * 60 * 1000);
 </script>
 </body>
 </html>
