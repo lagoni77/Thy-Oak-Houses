@@ -162,7 +162,7 @@
       <a href="../tiny/"${L.id === "tiny" ? ' aria-current="page"' : ""}>Tiny Oak House</a>
       <a href="../ocean/"${L.id === "ocean" ? ' aria-current="page"' : ""}>Ocean Oak House</a>
       <a href="../#stedet">${I18N.s("navPlace")}</a>
-      <a href="../om-os/">${I18N.s("navAbout")}</a>
+      <a href="../#om-os">${I18N.s("navAbout")}</a>
       <div class="lang-switch lang-switch--menu" data-lang-slot></div>
     </nav>
     <div class="lang-switch lang-switch--bar" data-lang-slot></div>
@@ -337,7 +337,7 @@
     <div class="cols">
       <div><a class="brand" href="../"><img src="../assets/brand/logo-cream.png" alt="" width="28" height="36"><span>Thy Oak Houses</span></a><p>${I18N.s("footBlurb")}</p></div>
       <div><h3>${I18N.s("footHouses")}</h3><ul><li><a href="../tiny/">Tiny Oak House</a></li><li><a href="../ocean/">Ocean Oak House</a></li></ul></div>
-      <div><h3>${I18N.s("footAbout")}</h3><ul><li><a href="../om-os/">Brian &amp; Mona</a></li><li><a href="https://wa.me/4525882558" rel="noopener">${tr("Skriv til os på WhatsApp", "Message us on WhatsApp", "Schreibt uns auf WhatsApp")}</a></li></ul></div>
+      <div><h3>${I18N.s("footAbout")}</h3><ul><li><a href="../#om-os">Brian &amp; Mona</a></li><li><a href="https://wa.me/4525882558" rel="noopener">${tr("Skriv til os på WhatsApp", "Message us on WhatsApp", "Schreibt uns auf WhatsApp")}</a></li></ul></div>
       <div><h3>${I18N.s("footPolicies")}</h3><ul><li><a href="../politikker/#afbestilling">${I18N.s("footCancel")}</a></li><li><a href="../politikker/#privatliv">${I18N.s("footPrivacy")}</a></li></ul></div>
     </div>
     <div class="legal"><span>© 2026 Thy Oak Houses</span><span>${I18N.s("footLegal")}</span></div>

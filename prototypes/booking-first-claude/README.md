@@ -24,7 +24,7 @@ Self-contained: no imports from `website/` or `shared/`. Photos and logo copied 
 
 | Version | Folder | What it is |
 |---|---|---|
-| **v3 (current)** | `index.html` (forside), `tiny/`, `ocean/`, `om-os/` | Agreed middle ground (below) |
+| **v3 (current)** | `index.html` (forside), `tiny/`, `ocean/`, `politikker/` | Agreed middle ground (below) |
 | v2 | `v2-airbnb/` | Close Airbnb copy — over-corrected |
 | v1 | `v1-rail/` | Full-height forest rail as in the reference mockup |
 
@@ -90,3 +90,5 @@ After the remaining image/location/privacy gates are resolved and publication is
 Cloudflare references checked 2026-10-25: [static assets](https://developers.cloudflare.com/workers/static-assets/), [headers](https://developers.cloudflare.com/workers/static-assets/headers/), [Wrangler deploy/dry-run](https://developers.cloudflare.com/workers/wrangler/commands/workers/).
 
 Toolchain is project-local: Wrangler 4.152.0, locked dependencies. Undici 7.30.1 is overridden to address the transitive advisories reported by npm audit; revalidate this override on Wrangler upgrades. `npm audit` reports zero known vulnerabilities on 2026-10-25.
+
+The separate Om os page was retired on 2026-10-25. Header/footer links point to the front-page `#om-os`; legacy `/om-os` URLs redirect there. Its former HTML and renderer were moved to Output Trash.
