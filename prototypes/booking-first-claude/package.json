@@ -1,0 +1,18 @@
+{
+  "name": "thy-oak-houses-booking-preview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static TOH preview; canonical contract in Mainframe/03_THY_OAK_HOUSES/04_Direct_Booking_Website/README.md",
+  "scripts": {
+    "build:preview": "node tools/prepare-preview.mjs",
+    "check:cloudflare": "npm run build:preview && wrangler deploy --config wrangler.preview.jsonc --dry-run",
+    "dev:cloudflare": "npm run build:preview && wrangler dev --config wrangler.preview.jsonc --local",
+    "deploy:preview": "npm run build:preview && wrangler deploy --config wrangler.preview.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "4.152.0"
+  },
+  "overrides": {
+    "undici": "7.30.1"
+  }
+}

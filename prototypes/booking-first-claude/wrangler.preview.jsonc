@@ -1,0 +1,10 @@
+{
+  "name": "thy-oak-houses-preview",
+  "compatibility_date": "2026-10-25",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./.release/public",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

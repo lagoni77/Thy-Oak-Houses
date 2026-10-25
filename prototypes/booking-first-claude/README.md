@@ -1,7 +1,22 @@
+---
+title: TOH booking prototype implementation
+type: implementation-guide
+status: active
+wing: thy_oak_houses
+room: direct_booking
+hall: output
+created: 2026-09-16
+last_reviewed: 2026-10-25
+refinery_outcome: implement
+source_ref:
+  - 02 Mainframe/03_THY_OAK_HOUSES/04_Direct_Booking_Website/README.md
+---
 # Booking-first prototype (Claude variant)
 
-Parallel prototype of `02 Mainframe/03_THY_OAK_HOUSES/04_Direct_Booking_Website/specs/2026-09-16-booking-first-property-page-design.md`.
-A separate ChatGPT variant lives at `.claude/worktrees/booking-first-prototype/prototypes/booking-first/`.
+Current release preparation and meaning: `02 Mainframe/03_THY_OAK_HOUSES/04_Direct_Booking_Website/README.md` (Release preparation slice — 2026-10-25). Current style: Mainframe `DESIGN_SYSTEM.md`; older design descriptions below are historical.
+
+Implementation of `02 Mainframe/03_THY_OAK_HOUSES/04_Direct_Booking_Website/specs/2026-09-16-booking-first-property-page-design.md`.
+Other build directions were retired on 2026-10-19.
 
 Self-contained: no imports from `website/` or `shared/`. Photos and logo copied into `assets/`.
 
@@ -13,15 +28,12 @@ Self-contained: no imports from `website/` or `shared/`. Photos and logo copied 
 | v2 | `v2-airbnb/` | Close Airbnb copy — over-corrected |
 | v1 | `v1-rail/` | Full-height forest rail as in the reference mockup |
 
-v3 code: `styles/listing.css` · `scripts/listing.js` (house pages) · `scripts/front.js` (forside) · content in `data/tiny.js`, `data/ocean.js`.
+v3 code: `styles/listing.css` · `scripts/listing.js` (house pages) · `front-b/front-b.js` + `front-b/front-b.css` (forside) · content in `data/tiny.js`, `data/ocean.js`.
 Serve the project root and go to `/prototypes/booking-first-claude/`.
 
 ## Forside
 
-Compact entry page per the plan: two house cards plus Om os. No search, filters, prices or booking form; booking lives on each house page.
-Everything factual is read from the house data files, `review-stats.js` and the photo projection, so it cannot drift from the house pages.
-The combined rating is computed from both houses, weighted by review count. Copy for the intro, "Stedet" and "Book direkte" comes from the older `website/index.html`.
-The logo on every page links to the forside.
+Current root: hero collage → two house choices → Stedet (five general area highlights with brass icons) → Om os with the real beach host photo and WhatsApp. DA/EN/DE use `scripts/i18n.js` and translated listing data. No booking form on the front page. Photo metadata is generated from Mainframe; other facts/translations are manually mirrored. Combined ratings are weighted from the dated review snapshot.
 
 ## Agreed level (Brian, 2026-09-18)
 
@@ -38,14 +50,17 @@ Principle: **borrow Airbnb's mechanics, not its signature.**
 ## Booking slot
 
 `#booking` is the engine boundary. `BookingEngine` in `scripts/listing.js` is a mock
-(`isBlocked(date)`, `quote(req)`). Replace it with Lodgify / Hospitable. Prices are labelled **Demo**.
+(`isBlocked(date)`, `quote(req)`). Hospitable is the selected future engine. Define its authority and checkout contract in Mainframe before replacing the mock. Prices are labelled **Demo**.
 Demo: nights on the 10th–14th of any month are booked. Force states: `?engine=fail`, `?engine=slow`, `?engine=unavailable`.
 
 ## Content still missing for MVP
 
-- Photo of Brian & Mona
-- Contact email / phone
-- Cancellation and privacy policies
+- Final cancellation and privacy policies (placeholders in `politikker/`; finish during Hospitable integration)
+- Domain and launch approval
+- Generated deer replacement pending retrieval
+- Exact Tiny map position still estimated from Brian’s marked screenshot
+
+Real beach host photo and regular WhatsApp +45 25 88 25 58 are implemented.
 
 Listing facts (beds, amenities, rules) and review numbers were matched to the Mainframe property files and the live Airbnb listings on 2026-10-19.
 
@@ -58,3 +73,20 @@ The gallery is a **projection of the Mainframe**. Do not edit `data/photos.gener
 - Regenerate after a registry change: `node tools/project-photos.mjs` from `03_Thy_Oak_Houses/`. `--check` reports drift without writing.
 
 The older hand-picked web copies (`assets/{tiny,ocean}/*.jpg`) are still used by the story and sleep sections.
+
+## Cloudflare preview preparation
+
+From this folder:
+
+```sh
+npm ci
+npm run check:cloudflare
+```
+
+`tools/preview-package.mjs` owns the selected-file package; `.release/public/` is generated, `.release/manifest.json` records hashes. Historical variants, source notes, tooling and unused host PNGs are excluded. Existing unexpected output files stop the build instead of being silently included or deleted.
+
+After the remaining image/location/privacy gates are resolved and publication is authorized: Brian authenticates with `npx wrangler@4 login`, verify the account with `whoami`, then deploy using the same preview config. No custom domain or DNS is configured. Review the hosted pages before any production connection. Preview noindex headers are not access protection.
+
+Cloudflare references checked 2026-10-25: [static assets](https://developers.cloudflare.com/workers/static-assets/), [headers](https://developers.cloudflare.com/workers/static-assets/headers/), [Wrangler deploy/dry-run](https://developers.cloudflare.com/workers/wrangler/commands/workers/).
+
+Toolchain is project-local: Wrangler 4.152.0, locked dependencies. Undici 7.30.1 is overridden to address the transitive advisories reported by npm audit; revalidate this override on Wrangler upgrades. `npm audit` reports zero known vulnerabilities on 2026-10-25.

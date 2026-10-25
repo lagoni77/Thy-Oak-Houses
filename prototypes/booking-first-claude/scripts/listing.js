@@ -9,7 +9,9 @@
 
 (() => {
   "use strict";
-  const L = window.LISTING;
+  const { tr } = I18N;
+  const L0 = window.LISTING;
+  const L = L0 && I18N.localize(L0, (window.LISTING_EN || {})[L0.id], (window.LISTING_DE || {})[L0.id]); // English, then German overrides merge onto the Danish data
   const app = document.getElementById("app");
   if (!L || !app) return;
 
@@ -83,11 +85,12 @@
   const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
   const nights = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
   const TODAY = iso(new Date());
-  const fmtShort = s => parse(s).toLocaleDateString("da-DK", { day: "numeric", month: "numeric", year: "numeric" });
-  const fmtMed = s => parse(s).toLocaleDateString("da-DK", { day: "numeric", month: "short", year: "numeric" });
-  const fmtLong = s => parse(s).toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const fmtKr = n => n.toLocaleString("da-DK") + " kr.";
+  const fmtShort = s => parse(s).toLocaleDateString(I18N.locale, { day: "numeric", month: "numeric", year: "numeric" });
+  const fmtMed = s => parse(s).toLocaleDateString(I18N.locale, { day: "numeric", month: "short", year: "numeric" });
+  const fmtLong = s => parse(s).toLocaleDateString(I18N.locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const fmtKr = n => tr(n.toLocaleString("da-DK") + " kr.", "DKK " + n.toLocaleString("en-GB"), n.toLocaleString("de-DE") + " DKK");
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const NIGHT = [tr("nat", "night", "Nacht"), tr("nætter", "nights", "Nächte")], GUEST = [tr("gæst", "guest", "Gast"), tr("gæster", "guests", "Gäste")];
 
   /* ---------------- Booking engine (prototype mock) ----------------
      Contract:
@@ -107,7 +110,7 @@
           if (mode === "unavailable") return resolve({ status: "unavailable" });
           const n = nights(req.arrival, req.departure);
           // DEMO ONLY — not a real price.
-          resolve({ status: "available", nights: n, total: Math.round((n * 1000 + 450) / 50) * 50, feesNote: "inkl. gebyrer", demo: true });
+          resolve({ status: "available", nights: n, total: Math.round((n * 1000 + 450) / 50) * 50, feesNote: tr("inkl. gebyrer", "incl. fees", "inkl. Gebühren"), demo: true });
         }, mode === "slow" ? 2600 : 900);
       });
     }
@@ -122,9 +125,12 @@
   /* Reviews: numbers are machine-written (data/review-stats.js), quotes hand-picked (data/<house>.js) */
   const RS = window.REVIEW_STATS || {};
   const stats = RS[L.id] || { rating: null, count: null, url: L.airbnb, categories: null };
-  const dec = (n, d) => (n == null ? "–" : n.toFixed(d).replace(".", ","));
-  const LANGS = { da: "dansk", de: "tysk", en: "engelsk", nl: "hollandsk", sv: "svensk", no: "norsk" };
-  const monthYear = ym => (ym ? parse(ym + "-01").toLocaleDateString("da-DK", { month: "long", year: "numeric" }) : null);
+  const dec = I18N.dec;
+  const LANGS = tr({ da: "dansk", de: "tysk", en: "engelsk", nl: "hollandsk", sv: "svensk", no: "norsk" }, { da: "Danish", de: "German", en: "English", nl: "Dutch", sv: "Swedish", no: "Norwegian" }, { da: "Dänischen", de: "Deutschen", en: "Englischen", nl: "Niederländischen", sv: "Schwedischen", no: "Norwegischen" });
+  /* Airbnb "guests mention" topics (review-stats.js is machine-written, Danish). */
+  const MENTIONS = { "Indendørsområder": ["Indoor spaces", "Innenbereiche"], "Gæstfrihed": ["Hospitality", "Gastfreundschaft"], "Indretning": ["Decor", "Einrichtung"], "Beliggenhed": ["Location", "Lage"], "Renhed": ["Cleanliness", "Sauberkeit"], "Komfort": ["Comfort", "Komfort"], "Faciliteter": ["Amenities", "Ausstattung"] };
+  const mention = t => { const m = MENTIONS[t] || []; return tr(t, m[0] || t, m[1]); };
+  const monthYear = ym => (ym ? parse(ym + "-01").toLocaleDateString(I18N.locale, { month: "long", year: "numeric" }) : null);
   const initials = name => name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   function reviewHTML(r, i) {
     const translated = r.lang !== "da" && r.translation;
@@ -132,14 +138,14 @@
     return `<figure class="review">
       <header class="review__who">
         <span class="review__mono" aria-hidden="true">${esc(initials(r.name))}</span>
-        <span><strong>${esc(r.name)}</strong><span>${when ? esc(when) : '<span class="missing">dato mangler</span>'}${r.context ? ` · ${esc(r.context)}` : ""}</span></span>
+        <span><strong>${esc(r.name)}</strong><span>${when ? esc(when) : `<span class="missing">${tr("dato mangler", "date missing", "Datum fehlt")}</span>`}${r.context ? ` · ${esc(r.context)}` : ""}</span></span>
       </header>
-      ${r.rating ? `<div class="stars" role="img" aria-label="${r.rating} ud af 5 stjerner">${stars(r.rating)}${r.rating < 5 ? `<span class="stars__off">${stars(5 - r.rating)}</span>` : ""}</div>` : ""}
+      ${r.rating ? `<div class="stars" role="img" aria-label="${r.rating} ${tr("ud af 5 stjerner", "out of 5 stars", "von 5 Sternen")}">${stars(r.rating)}${r.rating < 5 ? `<span class="stars__off">${stars(5 - r.rating)}</span>` : ""}</div>` : ""}
       <blockquote class="review__text" data-rv-box="${i}"><p data-rv="${i}">${esc(translated ? r.translation : r.text)}</p></blockquote>
-      <button type="button" class="text-btn review__more" data-rv-more="${i}" aria-expanded="false" hidden>Læs mere</button>
-      ${translated ? `<button type="button" class="text-btn rv-toggle" data-rv-toggle="${i}" aria-pressed="false">Oversat fra ${LANGS[r.lang] || r.lang} · Vis original</button>` : ""}
-      ${r.response ? `<div class="review__reply"><strong>Svar fra Brian &amp; Mona</strong><p>${esc(r.response)}</p></div>` : ""}
-      <footer class="review__src"><a href="${stats.url}" rel="noopener">Airbnb ↗</a></footer>
+      <button type="button" class="text-btn review__more" data-rv-more="${i}" aria-expanded="false" hidden>${tr("Læs mere", "Read more", "Mehr lesen")}</button>
+      ${translated ? `<button type="button" class="text-btn rv-toggle" data-rv-toggle="${i}" aria-pressed="false">${tr("Oversat fra", "Translated from", "Übersetzt aus dem")} ${LANGS[r.lang] || r.lang} · ${tr("Vis original", "Show original", "Original anzeigen")}</button>` : ""}
+      ${r.response ? `<div class="review__reply"><strong>${tr("Svar fra Brian &amp; Mona", "Reply from Brian &amp; Mona", "Antwort von Brian &amp; Mona")}</strong><p>${esc(r.response)}</p></div>` : ""}
+      <footer class="review__src">${I18N.lang !== "da" ? `<span class="review__lang">${tr("", "Review shown in Danish", "Bewertung auf Dänisch angezeigt")}</span>` : ""}<a href="${stats.url}" rel="noopener">Airbnb ↗</a></footer>
     </figure>`;
   }
 
@@ -150,22 +156,25 @@
   app.innerHTML = `
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="../"><img src="../assets/brand/logo.png" alt="" width="32" height="41"><span>Thy Oak Houses</span></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${ic("menu", "ic--sm")}Menu</button>
-    <nav id="site-nav" class="nav" aria-label="Hovedmenu">
+    <a class="brand" href="../"><img src="../assets/brand/logo-cream.png" alt="" width="32" height="41"><span>Thy Oak Houses<small>${I18N.s("brandSmall")}</small></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${ic("menu", "ic--sm")}${I18N.s("menu")}</button>
+    <nav id="site-nav" class="nav" aria-label="${I18N.s("navLabel")}">
       <a href="../tiny/"${L.id === "tiny" ? ' aria-current="page"' : ""}>Tiny Oak House</a>
       <a href="../ocean/"${L.id === "ocean" ? ' aria-current="page"' : ""}>Ocean Oak House</a>
-      <a href="../om-os/">Om os</a>
+      <a href="../#stedet">${I18N.s("navPlace")}</a>
+      <a href="../om-os/">${I18N.s("navAbout")}</a>
+      <div class="lang-switch lang-switch--menu" data-lang-slot></div>
     </nav>
+    <div class="lang-switch lang-switch--bar" data-lang-slot></div>
   </div>
 </header>
 
 <div class="subnav" inert>
   <div class="wrap">
-    <nav aria-label="På denne side">
-      <a href="#billeder">Billeder</a><a href="#sadan-bor-i">Sådan bor I</a><a href="#godt-at-vide">Godt at vide</a><a href="#faciliteter">Faciliteter</a><a href="#anmeldelser">Anmeldelser</a><a href="#beliggenhed">Beliggenhed</a>
+    <nav aria-label="${tr("På denne side", "On this page", "Auf dieser Seite")}">
+      <a href="#billeder">${tr("Billeder", "Photos", "Fotos")}</a><a href="#sadan-bor-i">${tr("Sådan bor I", "How you'll stay", "So wohnt ihr")}</a><a href="#godt-at-vide">${tr("Godt at vide", "Good to know", "Gut zu wissen")}</a><a href="#faciliteter">${tr("Faciliteter", "Amenities", "Ausstattung")}</a><a href="#anmeldelser">${tr("Anmeldelser", "Reviews", "Bewertungen")}</a><a href="#beliggenhed">${tr("Beliggenhed", "Location", "Lage")}</a>
     </nav>
-    <div class="subnav__cta"><p data-summary></p><button class="btn" type="button" data-opens-pop data-action="to-booking">Tjek ledighed</button></div>
+    <div class="subnav__cta"><p data-summary></p><button class="btn" type="button" data-opens-pop data-action="to-booking">${tr("Tjek ledighed", "Check availability", "Verfügbarkeit prüfen")}</button></div>
   </div>
 </div>
 
@@ -175,26 +184,26 @@
       <div class="identity" id="billeder">
         <h1>${esc(L.name)}</h1>
         <p class="identity__place">${esc(L.place)}</p>
-        <p class="identity__facts">${L.facts.map(f => `<span>${esc(f)}</span>`).join("")}<a class="rating" href="#anmeldelser">${starFill()}${dec(stats.rating, 2)} · <span>${stats.count} anmeldelser</span></a></p>
+        <p class="identity__facts">${L.facts.map(f => `<span>${esc(f)}</span>`).join("")}<a class="rating" href="#anmeldelser">${starFill()}${dec(stats.rating, 2)} · <span>${stats.count} ${tr("anmeldelser", "reviews", "Bewertungen")}</span></a></p>
       </div>
 
-      <section class="gallery" aria-label="Billeder af ${esc(L.name)}">
+      <section class="gallery" aria-label="${tr("Billeder af", "Photos of", "Fotos von")} ${esc(L.name)}">
         <div class="gallery__stage">
-          <button type="button" class="gallery__open" aria-label="Vis billedet i fuld størrelse"><img src="${P[0].src}" alt="${esc(P[0].alt)}"></button>
-          <button type="button" class="gallery__nav gallery__nav--prev" data-gnav="-1" aria-label="Forrige billede">${ic("chevL", "ic--sm")}</button>
-          <button type="button" class="gallery__nav gallery__nav--next" data-gnav="1" aria-label="Næste billede">${ic("chevR", "ic--sm")}</button>
+          <button type="button" class="gallery__open" aria-label="${tr("Vis billedet i fuld størrelse", "View the photo full size", "Foto in voller Größe anzeigen")}"><img src="${P[0].src}" alt="${esc(P[0].alt)}"></button>
+          <button type="button" class="gallery__nav gallery__nav--prev" data-gnav="-1" aria-label="${tr("Forrige billede", "Previous photo", "Vorheriges Foto")}">${ic("chevL", "ic--sm")}</button>
+          <button type="button" class="gallery__nav gallery__nav--next" data-gnav="1" aria-label="${tr("Næste billede", "Next photo", "Nächstes Foto")}">${ic("chevR", "ic--sm")}</button>
           <span class="gallery__count" aria-hidden="true">1 / ${P.length}</span>
         </div>
         <p class="visually-hidden" aria-live="polite" data-v="glive"></p>
         <div class="gallery__strip">
-          ${thumbs.map((p, i) => `<button type="button" class="thumb" data-thumb="${i}" aria-label="Vis billede ${i + 1}: ${esc(p.alt)}"><img src="${p.src}" alt="" loading="lazy"></button>`).join("")}
-          <button type="button" class="see-all" data-tour="all">${ic("grid", "ic--sm")}Se alle ${P.length} billeder</button>
+          ${thumbs.map((p, i) => `<button type="button" class="thumb" data-thumb="${i}" aria-label="${tr("Vis billede", "View photo", "Foto anzeigen")} ${i + 1}: ${esc(p.alt)}"><img src="${p.src}" alt="" loading="lazy"></button>`).join("")}
+          <button type="button" class="see-all" data-tour="all">${ic("grid", "ic--sm")}${tr(`Se alle ${P.length} billeder`, `See all ${P.length} photos`, `Alle ${P.length} Fotos ansehen`)}</button>
         </div>
-        <button type="button" class="btn-outline gallery__all-mobile" data-tour="all">Se alle ${P.length} billeder</button>
+        <button type="button" class="btn-outline gallery__all-mobile" data-tour="all">${tr(`Se alle ${P.length} billeder`, `See all ${P.length} photos`, `Alle ${P.length} Fotos ansehen`)}</button>
       </section>
 
       <section class="section" id="vigtigste" aria-labelledby="h-vig">
-        <h2 id="h-vig">Det vigtigste om huset</h2>
+        <h2 id="h-vig">${tr("Det vigtigste om huset", "The essentials", "Das Wichtigste zum Haus")}</h2>
         <p class="lead measure">${esc(L.intro)}</p>
         <p class="measure">${esc(L.description[0])}</p>
         <ul class="highlights">
@@ -203,7 +212,7 @@
       </section>
 
       <section class="section" id="sadan-bor-i" aria-labelledby="h-sleep">
-        <h2 id="h-sleep">Sådan bor I</h2>
+        <h2 id="h-sleep">${tr("Sådan bor I", "How you'll stay", "So wohnt ihr")}</h2>
         <div class="sleep">
           ${L.sleep.map(s => `<div class="sleep__card"><figure>${s.photo ? `<img src="${s.photo}" alt="" loading="lazy">` : ic(s.icon || "bed", "ic--lg")}</figure><strong>${esc(s.title)}</strong><p class="sub">${esc(s.beds)}${s.note ? ` · ${esc(s.note)}` : ""}</p></div>`).join("")}
         </div>
@@ -211,7 +220,7 @@
       </section>
 
       <section class="section" id="godt-at-vide" aria-labelledby="h-know">
-        <h2 id="h-know">Godt at vide</h2>
+        <h2 id="h-know">${tr("Godt at vide", "Good to know", "Gut zu wissen")}</h2>
         <div class="notice">${ic(L.notice.icon)}<div><strong>${esc(L.notice.title)}</strong><p>${esc(L.notice.text)}</p></div></div>
         ${L.situationMap ? `<figure class="situation-map">
           <img src="${L.situationMap.src}" alt="${esc(L.situationMap.alt)}" loading="lazy" decoding="async">
@@ -219,20 +228,20 @@
         </figure>` : ""}
         <div class="know">
           <ul>${L.rules.map(([i, t]) => `<li>${ic(i)}<span>${esc(t)}</span></li>`).join("")}</ul>
-          <ul>${L.safety.map(([i, t]) => `<li>${ic(i)}<span>${esc(t)}</span></li>`).join("")}<li>${ic("calx")}<span>Afbestilling vises ved booking <span class="missing">mangler</span></span></li></ul>
+          <ul>${L.safety.map(([i, t]) => `<li>${ic(i)}<span>${esc(t)}</span></li>`).join("")}<li>${ic("calx")}<span>${tr("Afbestilling vises ved booking", "Cancellation terms are shown when you book", "Stornierungsbedingungen werden bei der Buchung angezeigt")} <span class="missing">${tr("mangler", "missing", "fehlt")}</span></span></li></ul>
         </div>
       </section>
 
       <section class="section" id="faciliteter" aria-labelledby="h-amen">
-        <h2 id="h-amen">Faciliteter</h2>
+        <h2 id="h-amen">${tr("Faciliteter", "Amenities", "Ausstattung")}</h2>
         <ul class="amen-grid">${L.amenitiesTop.map(([i, t]) => `<li>${ic(i)}<span>${esc(t)}</span></li>`).join("")}</ul>
-        <button type="button" class="btn-outline" data-modal="m-amen">Vis alle ${amenCount} faciliteter</button>
+        <button type="button" class="btn-outline" data-modal="m-amen">${tr(`Vis alle ${amenCount} faciliteter`, `Show all ${amenCount} amenities`, `Alle ${amenCount} Ausstattungsmerkmale anzeigen`)}</button>
       </section>
 
       <section class="section" id="oplevelsen" aria-labelledby="h-story">
         <div class="story">
           <div>
-            <p class="eyebrow">Oplevelsen</p>
+            <p class="eyebrow">${tr("Oplevelsen", "The experience", "Das Erlebnis")}</p>
             <h2 id="h-story">${esc(L.story.title)}</h2>
             <div class="prose"><p>${esc(storyA)}</p><p>${esc(storyB)}</p></div>
             <blockquote>“${esc(L.story.quote)}”</blockquote>
@@ -244,59 +253,59 @@
 
     <aside class="rail" id="book" aria-labelledby="book-title">
       <div class="rail__sticky">
-        <div class="rail__head"><h2 id="book-title">Book dit ophold</h2><button type="button" class="sheet-close" data-action="close-sheet" aria-label="Luk">${ic("x", "ic--sm")}</button></div>
+        <div class="rail__head"><h2 id="book-title">${tr("Book dit ophold", "Book your stay", "Euren Aufenthalt buchen")}</h2><button type="button" class="sheet-close" data-action="close-sheet" aria-label="${tr("Luk", "Close", "Schließen")}">${ic("x", "ic--sm")}</button></div>
         <!-- BOOKING SLOT — engine boundary. Everything inside #booking is owned by the booking engine. -->
         <div class="bk-card" id="booking">
           <div class="bk-head" aria-live="polite"></div>
           <div class="bk-box">
             <div class="bk-dates">
-              <button type="button" class="bk-cell" data-open="dates" aria-expanded="false" aria-controls="pop-dates" aria-describedby="bk-dates-error"><span class="bk-label">Ankomst</span><span class="bk-val" data-v="start"></span></button>
-              <button type="button" class="bk-cell" data-open="dates" aria-expanded="false" aria-controls="pop-dates" aria-describedby="bk-dates-error"><span class="bk-label">Afrejse</span><span class="bk-val" data-v="end"></span></button>
+              <button type="button" class="bk-cell" data-open="dates" aria-expanded="false" aria-controls="pop-dates" aria-describedby="bk-dates-error"><span class="bk-label">${tr("Ankomst", "Check-in", "Anreise")}</span><span class="bk-val" data-v="start"></span></button>
+              <button type="button" class="bk-cell" data-open="dates" aria-expanded="false" aria-controls="pop-dates" aria-describedby="bk-dates-error"><span class="bk-label">${tr("Afrejse", "Check-out", "Abreise")}</span><span class="bk-val" data-v="end"></span></button>
             </div>
-            <button type="button" class="bk-cell bk-cell--guests" data-open="guests" aria-expanded="false" aria-controls="pop-guests"><span><span class="bk-label">Gæster</span><span class="bk-val has-value" data-v="guests"></span></span>${ic("chevDown", "ic--sm")}</button>
+            <button type="button" class="bk-cell bk-cell--guests" data-open="guests" aria-expanded="false" aria-controls="pop-guests"><span><span class="bk-label">${tr("Gæster", "Guests", "Gäste")}</span><span class="bk-val has-value" data-v="guests"></span></span>${ic("chevDown", "ic--sm")}</button>
           </div>
           <p class="bk-error" id="bk-dates-error" role="alert"></p>
 
           <div class="bk-pop bk-pop--dates" id="pop-dates" data-pop="dates" role="group" aria-labelledby="pop-dates-title" hidden>
             <div class="bk-pop__head"><strong id="pop-dates-title"></strong><span class="sub" data-v="range"></span></div>
             <div data-cal="card"></div>
-            <div class="cal-foot"><span class="note"><i>12</i> Optaget (demo)</span><span><button type="button" class="text-btn" data-action="clear">Ryd datoer</button> <button type="button" class="btn" style="height:36px;padding:0 16px;font-size:14px" data-action="close-pop">Luk</button></span></div>
+            <div class="cal-foot"><span class="note"><i>12</i> ${tr("Optaget (demo)", "Unavailable (demo)", "Belegt (Demo)")}</span><span><button type="button" class="text-btn" data-action="clear">${tr("Ryd datoer", "Clear dates", "Daten löschen")}</button> <button type="button" class="btn" style="height:36px;padding:0 16px;font-size:14px" data-action="close-pop">${tr("Luk", "Close", "Schließen")}</button></span></div>
           </div>
-          <div class="bk-pop bk-pop--guests" id="pop-guests" data-pop="guests" role="group" aria-label="Gæster" hidden>
-            <div class="guest-row"><div><strong>Voksne</strong><span class="sub">Fra 13 år</span></div><div class="stepper"><button type="button" data-step="adults:-1" aria-label="Færre voksne">${ic("minus", "ic--xs")}</button><output data-v="adults" aria-live="polite"></output><button type="button" data-step="adults:1" aria-label="Flere voksne">${ic("plus", "ic--xs")}</button></div></div>
-            <div class="guest-row"><div><strong>Børn</strong><span class="sub">2–12 år</span></div><div class="stepper"><button type="button" data-step="children:-1" aria-label="Færre børn">${ic("minus", "ic--xs")}</button><output data-v="children" aria-live="polite"></output><button type="button" data-step="children:1" aria-label="Flere børn">${ic("plus", "ic--xs")}</button></div></div>
+          <div class="bk-pop bk-pop--guests" id="pop-guests" data-pop="guests" role="group" aria-label="${tr("Gæster", "Guests", "Gäste")}" hidden>
+            <div class="guest-row"><div><strong>${tr("Voksne", "Adults", "Erwachsene")}</strong><span class="sub">${tr("Fra 13 år", "Age 13+", "Ab 13 Jahren")}</span></div><div class="stepper"><button type="button" data-step="adults:-1" aria-label="${tr("Færre voksne", "Fewer adults", "Weniger Erwachsene")}">${ic("minus", "ic--xs")}</button><output data-v="adults" aria-live="polite"></output><button type="button" data-step="adults:1" aria-label="${tr("Flere voksne", "More adults", "Mehr Erwachsene")}">${ic("plus", "ic--xs")}</button></div></div>
+            <div class="guest-row"><div><strong>${tr("Børn", "Children", "Kinder")}</strong><span class="sub">${tr("2–12 år", "Age 2–12", "2–12 Jahre")}</span></div><div class="stepper"><button type="button" data-step="children:-1" aria-label="${tr("Færre børn", "Fewer children", "Weniger Kinder")}">${ic("minus", "ic--xs")}</button><output data-v="children" aria-live="polite"></output><button type="button" data-step="children:1" aria-label="${tr("Flere børn", "More children", "Mehr Kinder")}">${ic("plus", "ic--xs")}</button></div></div>
             <p class="guest-cap" data-v="cap"></p>
-            <div class="pop-actions"><button type="button" class="text-btn" data-action="close-pop">Luk</button></div>
+            <div class="pop-actions"><button type="button" class="text-btn" data-action="close-pop">${tr("Luk", "Close", "Schließen")}</button></div>
           </div>
 
           <button type="button" class="btn btn--block" data-action="primary" data-opens-pop></button>
           <p class="bk-note" data-v="note" aria-live="polite"></p>
         </div>
-        <p class="rail__foot">${ic("shield", "ic--sm")}Book direkte hos Brian &amp; Mona</p>
-        <p class="rail__demo">Prototype: 10.–14. i hver måned er optaget · <a href="?engine=fail">engine-fejl</a> · <a href="?engine=slow">langsom</a> · <a href="?">normal</a></p>
+        <p class="rail__foot">${ic("shield", "ic--sm")}${tr("Book direkte hos Brian &amp; Mona", "Book direct with Brian &amp; Mona", "Direkt bei Brian &amp; Mona buchen")}</p>
+        <p class="rail__demo">${tr("Prototype: 10.–14. i hver måned er optaget", "Prototype: the 10th–14th of every month is unavailable", "Prototyp: Der 10.–14. jedes Monats ist belegt")} · <a href="?engine=fail">${tr("engine-fejl", "engine error", "Engine-Fehler")}</a> · <a href="?engine=slow">${tr("langsom", "slow", "langsam")}</a> · <a href="?">${tr("normal", "normal", "normal")}</a></p>
       </div>
     </aside>
   </div>
 
   <div class="wrap">
     <section class="band" id="anmeldelser" aria-labelledby="h-rev">
-      <h2 id="h-rev">Anmeldelser</h2>
+      <h2 id="h-rev">${tr("Anmeldelser", "Reviews", "Bewertungen")}</h2>
       <div class="rev-head">
-        <p class="rev-score"><strong>${dec(stats.rating, 2)}</strong><span><span class="stars" aria-label="${dec(stats.rating, 2)} ud af 5">${stars(5)}</span><span>${stats.count} anmeldelser på ${esc(RS.source || "Airbnb")}</span></span></p>
-        ${stats.mentions ? `<div class="rev-mentions"><p class="sub">Oftest nævnt af gæsterne</p><ul>${stats.mentions.map(([t, n]) => `<li>${esc(t)} <span>${n}</span></li>`).join("")}</ul></div>` : ""}
+        <p class="rev-score"><strong>${dec(stats.rating, 2)}</strong><span><span class="stars" aria-label="${dec(stats.rating, 2)} ${tr("ud af 5", "out of 5", "von 5")}">${stars(5)}</span><span>${stats.count} ${tr("anmeldelser på", "reviews on", "Bewertungen auf")} ${esc(RS.source || "Airbnb")}</span></span></p>
+        ${stats.mentions ? `<div class="rev-mentions"><p class="sub">${tr("Oftest nævnt af gæsterne", "Most often mentioned by guests", "Von den Gästen am häufigsten genannt")}</p><ul>${stats.mentions.map(([t, n]) => `<li>${esc(mention(t))} <span>${n}</span></li>`).join("")}</ul></div>` : ""}
       </div>
       <div class="reviews">${L.reviews.map(reviewHTML).join("")}</div>
-      <p class="rev-disclosure">Udvalgte anmeldelser fra gæster, der har boet i huset via ${esc(RS.source || "Airbnb")}. ${stats.updated ? `Samlet bedømmelse og antal er opdateret ${fmtMed(stats.updated)}.` : '<span class="missing">tal ikke verificeret</span>'} <a href="${stats.url}" rel="noopener">Se alle ${stats.count} anmeldelser ↗</a></p>
+      <p class="rev-disclosure">${tr("Udvalgte anmeldelser fra gæster, der har boet i huset via", "Selected reviews from guests who have stayed in the house via", "Ausgewählte Bewertungen von Gästen, die im Haus übernachtet haben, via")} ${esc(RS.source || "Airbnb")}${tr(".", ". The review texts are shown in their original Danish.", ". Die Bewertungstexte werden im dänischen Original angezeigt.")} ${stats.updated ? tr(`Samlet bedømmelse og antal er opdateret ${fmtMed(stats.updated)}.`, `Overall rating and count updated ${fmtMed(stats.updated)}.`, `Gesamtbewertung und Anzahl aktualisiert am ${fmtMed(stats.updated)}.`) : `<span class="missing">${tr("tal ikke verificeret", "figures not verified", "Zahlen nicht verifiziert")}</span>`} <a href="${stats.url}" rel="noopener">${tr(`Se alle ${stats.count} anmeldelser ↗`, `See all ${stats.count} reviews ↗`, `Alle ${stats.count} Bewertungen ansehen ↗`)}</a></p>
     </section>
 
     <section class="band" id="beliggenhed" aria-labelledby="h-loc">
       <div class="location">
         <div class="map-wrap">
-          <iframe title="${esc(L.map.title)}" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${L.map.bbox}&amp;layer=mapnik"></iframe>
-          <span class="map-note">Omtrentligt område · adressen følger efter booking</span>
+          <div class="map" id="house-map" role="img" aria-label="${esc(L.map.title)}"></div>
+          <span class="map-note">${esc(L.name)} · ${esc(L.place)}</span>
         </div>
         <div>
-          <h2 id="h-loc">Beliggenhed</h2>
+          <h2 id="h-loc">${tr("Beliggenhed", "Location", "Lage")}</h2>
           <p style="margin:-8px 0 12px">${esc(L.mapIntro)}</p>
           <ul class="places">${L.places.map(([i, n, d]) => `<li>${ic(i)}<div><strong>${esc(n)}</strong><span>${esc(d)}</span></div></li>`).join("")}</ul>
         </div>
@@ -305,20 +314,20 @@
 
     <section class="band" id="vaerter" aria-labelledby="h-host">
       <div class="hosts">
-        <span class="monogram" aria-hidden="true">B&amp;M</span>
+        <img class="monogram" src="../assets/hosts/mona-brian-beach.jpg" alt="" loading="lazy">
         <div>
-          <p class="eyebrow" style="margin-bottom:4px">Værterne</p>
+          <p class="eyebrow" style="margin-bottom:4px">${tr("Værterne", "Your hosts", "Eure Gastgeber")}</p>
           <h2 id="h-host">Brian &amp; Mona</h2>
-          <p class="measure">${esc(L.hostLine)} Superhost på Airbnb.</p>
+          <p class="measure">${esc(L.hostLine)} ${tr("Superhost på Airbnb.", "Superhost on Airbnb.", "Superhost auf Airbnb.")}</p>
         </div>
-        <a class="btn-outline" href="../om-os/">Om os</a>
+        <a class="btn-outline" href="https://wa.me/4525882558" rel="noopener">${tr("Skriv til os på WhatsApp", "Message us on WhatsApp", "Schreibt uns auf WhatsApp")}</a>
       </div>
     </section>
 
     <section class="final" aria-labelledby="h-final">
-      <h2 id="h-final">Klar til Thy?</h2>
-      <p>Vælg datoer og antal gæster — så ser I samlet pris og ledighed med det samme.</p>
-      <button type="button" class="btn btn--light" data-opens-pop data-action="to-booking">Tjek ledighed</button>
+      <h2 id="h-final">${tr("Klar til Thy?", "Ready for Thy?", "Bereit für Thy?")}</h2>
+      <p>${tr("Vælg datoer og antal gæster — så ser I samlet pris og ledighed med det samme.", "Choose your dates and number of guests — and you will see the total price and availability straight away.", "Wählt Reisedaten und Gästezahl — dann seht ihr sofort Gesamtpreis und Verfügbarkeit.")}</p>
+      <button type="button" class="btn btn--light" data-opens-pop data-action="to-booking">${tr("Tjek ledighed", "Check availability", "Verfügbarkeit prüfen")}</button>
     </section>
   </div>
 </main>
@@ -326,39 +335,39 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="cols">
-      <div><a class="brand" href="../"><img src="../assets/brand/logo-cream.png" alt="" width="38" height="49"><span>Thy Oak Houses</span></a><p>To huse i Nationalpark Thy, Nordjylland.</p></div>
-      <div><h3>Husene</h3><ul><li><a href="../tiny/">Tiny Oak House</a></li><li><a href="../ocean/">Ocean Oak House</a></li></ul></div>
-      <div><h3>Om os</h3><ul><li><a href="../om-os/">Brian &amp; Mona</a></li><li><span class="missing">kontakt-e-mail mangler</span></li></ul></div>
-      <div><h3>Politikker</h3><ul><li><span class="missing">afbestilling</span></li><li><span class="missing">privatliv</span></li></ul></div>
+      <div><a class="brand" href="../"><img src="../assets/brand/logo-cream.png" alt="" width="28" height="36"><span>Thy Oak Houses</span></a><p>${I18N.s("footBlurb")}</p></div>
+      <div><h3>${I18N.s("footHouses")}</h3><ul><li><a href="../tiny/">Tiny Oak House</a></li><li><a href="../ocean/">Ocean Oak House</a></li></ul></div>
+      <div><h3>${I18N.s("footAbout")}</h3><ul><li><a href="../om-os/">Brian &amp; Mona</a></li><li><a href="https://wa.me/4525882558" rel="noopener">${tr("Skriv til os på WhatsApp", "Message us on WhatsApp", "Schreibt uns auf WhatsApp")}</a></li></ul></div>
+      <div><h3>${I18N.s("footPolicies")}</h3><ul><li><a href="../politikker/#afbestilling">${I18N.s("footCancel")}</a></li><li><a href="../politikker/#privatliv">${I18N.s("footPrivacy")}</a></li></ul></div>
     </div>
-    <div class="legal"><span>© 2026 Thy Oak Houses</span><span style="display:inline-flex;gap:8px;align-items:center">${ic("globe", "ic--sm")}Dansk · Deutsch</span></div>
+    <div class="legal"><span>© 2026 Thy Oak Houses</span><span>${I18N.s("footLegal")}</span></div>
   </div>
 </footer>
 
 <div class="mobile-bar">
   <p class="mobile-bar__info" data-summary></p>
-  <button type="button" class="btn" data-action="open-sheet" data-opens-pop>Tjek ledighed</button>
+  <button type="button" class="btn" data-action="open-sheet" data-opens-pop>${tr("Tjek ledighed", "Check availability", "Verfügbarkeit prüfen")}</button>
 </div>
 <div class="sheet-backdrop" data-action="close-sheet"></div>
 
 <dialog class="modal" id="m-amen" aria-labelledby="m-amen-t">
-  <div class="modal__head"><span class="sub">${esc(L.name)}</span><button type="button" class="icon-btn" data-close aria-label="Luk">${ic("x", "ic--sm")}</button></div>
-  <div class="modal__body"><h2 id="m-amen-t">Faciliteter</h2>
+  <div class="modal__head"><span class="sub">${esc(L.name)}</span><button type="button" class="icon-btn" data-close aria-label="${tr("Luk", "Close", "Schließen")}">${ic("x", "ic--sm")}</button></div>
+  <div class="modal__body"><h2 id="m-amen-t">${tr("Faciliteter", "Amenities", "Ausstattung")}</h2>
     ${L.amenities.map(g => `<h3>${esc(g.group)}</h3><ul>${g.items.map(([i, t]) => `<li>${ic(i)}<span>${esc(t)}</span></li>`).join("")}</ul>`).join("")}
   </div>
 </dialog>
 
-<dialog class="modal tour" id="m-tour" aria-label="Alle billeder af ${esc(L.name)}">
-  <div class="modal__head"><span class="sub">${esc(L.name)} · ${P.length} billeder</span><button type="button" class="icon-btn" data-close aria-label="Luk">${ic("x", "ic--sm")}</button></div>
+<dialog class="modal tour" id="m-tour" aria-label="${tr("Alle billeder af", "All photos of", "Alle Fotos von")} ${esc(L.name)}">
+  <div class="modal__head"><span class="sub">${esc(L.name)} · ${P.length} ${tr("billeder", "photos", "Fotos")}</span><button type="button" class="icon-btn" data-close aria-label="${tr("Luk", "Close", "Schließen")}">${ic("x", "ic--sm")}</button></div>
   <div class="tour__grid">${P.map((p, i) => `<button type="button" data-view="${i}" id="tour-${i}"><img src="${p.src}" alt="${esc(p.alt)}" loading="lazy"></button>`).join("")}</div>
 </dialog>
 
-<dialog class="viewer" id="m-viewer" aria-label="Billedfremviser">
-  <div class="viewer__bar"><button type="button" class="viewer__close" data-close>${ic("x", "ic--sm")}Luk</button><span data-v="vcount" aria-live="polite"></span><span style="width:72px"></span></div>
+<dialog class="viewer" id="m-viewer" aria-label="${tr("Billedfremviser", "Photo viewer", "Fotoansicht")}">
+  <div class="viewer__bar"><button type="button" class="viewer__close" data-close>${ic("x", "ic--sm")}${tr("Luk", "Close", "Schließen")}</button><span data-v="vcount" aria-live="polite"></span><span style="width:72px"></span></div>
   <div class="viewer__stage">
     <img alt="">
-    <button type="button" class="viewer__nav viewer__nav--prev" data-vnav="-1" aria-label="Forrige billede">${ic("chevL", "ic--sm")}</button>
-    <button type="button" class="viewer__nav viewer__nav--next" data-vnav="1" aria-label="Næste billede">${ic("chevR", "ic--sm")}</button>
+    <button type="button" class="viewer__nav viewer__nav--prev" data-vnav="-1" aria-label="${tr("Forrige billede", "Previous photo", "Vorheriges Foto")}">${ic("chevL", "ic--sm")}</button>
+    <button type="button" class="viewer__nav viewer__nav--next" data-vnav="1" aria-label="${tr("Næste billede", "Next photo", "Nächstes Foto")}">${ic("chevR", "ic--sm")}</button>
   </div>
   <p class="viewer__caption" data-v="vcap"></p>
 </dialog>
@@ -403,19 +412,19 @@
   function monthHTML(y, m) {
     const offset = (new Date(y, m, 1).getDay() + 6) % 7;
     const days = new Date(y, m + 1, 0).getDate();
-    const title = new Date(y, m, 1).toLocaleDateString("da-DK", { month: "long", year: "numeric" });
+    const title = new Date(y, m, 1).toLocaleDateString(I18N.locale, { month: "long", year: "numeric" });
     let rows = "", row = "<tr>" + "<td></td>".repeat(offset), col = offset;
     for (let d = 1; d <= days; d++) {
       const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
       const st = dayState(ds);
       const isS = ds === S.start, isE = ds === S.end;
       const td = [S.start && S.end && ds > S.start && ds < S.end && "in-range", isS && S.end && "range-start", isE && "range-end"].filter(Boolean).join(" ");
-      const label = fmtLong(ds) + (st.blocked ? ", optaget" : "") + (isS ? ", ankomst" : "") + (isE ? ", afrejse" : "");
+      const label = fmtLong(ds) + (st.blocked ? tr(", optaget", ", unavailable", ", belegt") : "") + (isS ? tr(", ankomst", ", check-in", ", Anreise") : "") + (isE ? tr(", afrejse", ", check-out", ", Abreise") : "");
       row += `<td class="${td}"><button type="button" class="day${st.blocked ? " is-blocked" : ""}${isS || isE ? " is-selected" : ""}" data-date="${ds}" aria-label="${label}"${isS || isE ? ' aria-pressed="true"' : ""}${st.disabled ? " disabled" : ""}>${d}</button></td>`;
       if (++col === 7) { rows += row + "</tr>"; row = "<tr>"; col = 0; }
     }
     if (col) rows += row + "<td></td>".repeat(7 - col) + "</tr>";
-    const wd = ["ma", "ti", "on", "to", "fr", "lø", "sø"].map(w => `<th scope="col">${w}</th>`).join("");
+    const wd = tr(["ma", "ti", "on", "to", "fr", "lø", "sø"], ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]).map(w => `<th scope="col">${w}</th>`).join("");
     return `<div class="cal__month"><h3 class="cal__title">${title}</h3><table><thead><tr>${wd}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   function renderCal(cal) {
@@ -425,8 +434,8 @@
     let months = "";
     for (let i = 0; i < n; i++) { const d = new Date(cal.y, cal.m + i, 1); months += monthHTML(d.getFullYear(), d.getMonth()); }
     cal.el.innerHTML = `<div class="cal" style="--months:${n}">
-      <button type="button" class="cal__nav cal__nav--prev" data-nav="-1" aria-label="Forrige måned"${atStart ? " disabled" : ""}>${ic("chevL", "ic--sm")}</button>
-      <button type="button" class="cal__nav cal__nav--next" data-nav="1" aria-label="Næste måned">${ic("chevR", "ic--sm")}</button>
+      <button type="button" class="cal__nav cal__nav--prev" data-nav="-1" aria-label="${tr("Forrige måned", "Previous month", "Vorheriger Monat")}"${atStart ? " disabled" : ""}>${ic("chevL", "ic--sm")}</button>
+      <button type="button" class="cal__nav cal__nav--next" data-nav="1" aria-label="${tr("Næste måned", "Next month", "Nächster Monat")}">${ic("chevR", "ic--sm")}</button>
       <div class="cal__months">${months}</div></div>`;
   }
   function shift(cal, n) {
@@ -486,24 +495,24 @@
 
   /* ---------------- Booking card render ---------------- */
   function summaryHTML() {
-    if (S.loading) return `<span class="spinner" aria-hidden="true"></span>Henter pris…`;
-    if (S.quote) return `<strong>${fmtKr(S.quote.total)} i alt</strong>${plural(S.quote.nights, "nat", "nætter")} · demo-pris`;
-    if (S.start && S.end) return `<strong>${fmtMed(S.start)} – ${fmtMed(S.end)}</strong>${plural(guests(), "gæst", "gæster")}`;
-    return `<span>Tilføj datoer for priser</span>`;
+    if (S.loading) return `<span class="spinner" aria-hidden="true"></span>${tr("Henter pris…", "Fetching price…", "Preis wird abgerufen…")}`;
+    if (S.quote) return `<strong>${fmtKr(S.quote.total)} ${tr("i alt", "total", "gesamt")}</strong>${plural(S.quote.nights, ...NIGHT)} · ${tr("demo-pris", "demo price", "Demopreis")}`;
+    if (S.start && S.end) return `<strong>${fmtMed(S.start)} – ${fmtMed(S.end)}</strong>${plural(guests(), ...GUEST)}`;
+    return `<span>${tr("Tilføj datoer for priser", "Add dates for prices", "Reisedaten für Preise hinzufügen")}</span>`;
   }
   function headHTML() {
-    if (S.loading) return `<p class="bk-big"><span class="spinner" aria-hidden="true"></span>Henter pris…</p><p class="sub">Tjekker ledighed</p>`;
-    if (S.error === "unavailable") return `<p class="bk-warn">Ikke ledigt i de valgte datoer</p><p class="sub">Vælg andre datoer — eller se <a href="${other.href}">${other.name}</a>.</p>`;
-    if (S.error === "engine") return `<p class="bk-warn">Vi kunne ikke hente pris og ledighed</p><p class="sub">Intet er booket. Prøv igen om lidt.</p>`;
-    if (S.quote) return `<p><span class="bk-big">${fmtKr(S.quote.total)}</span> i alt${S.quote.demo ? '<span class="bk-demo">Demo</span>' : ""}</p><p class="sub">${plural(S.quote.nights, "nat", "nætter")} · ${plural(guests(), "gæst", "gæster")} · ${S.quote.feesNote}</p>`;
-    if (S.start && !S.end) return `<p class="bk-big">Vælg afrejsedato</p><p class="sub">Samlet pris vises, når perioden er komplet.</p>`;
-    return `<p class="bk-big">Tilføj datoer for priser</p>`;
+    if (S.loading) return `<p class="bk-big"><span class="spinner" aria-hidden="true"></span>${tr("Henter pris…", "Fetching price…", "Preis wird abgerufen…")}</p><p class="sub">${tr("Tjekker ledighed", "Checking availability", "Verfügbarkeit wird geprüft")}</p>`;
+    if (S.error === "unavailable") return `<p class="bk-warn">${tr("Ikke ledigt i de valgte datoer", "Not available on the chosen dates", "Im gewählten Zeitraum nicht verfügbar")}</p><p class="sub">${tr("Vælg andre datoer — eller se", "Choose other dates — or take a look at", "Wählt andere Daten — oder werft einen Blick auf")} <a href="${other.href}">${other.name}</a>.</p>`;
+    if (S.error === "engine") return `<p class="bk-warn">${tr("Vi kunne ikke hente pris og ledighed", "We could not fetch the price and availability", "Preis und Verfügbarkeit konnten wir nicht abrufen")}</p><p class="sub">${tr("Intet er booket. Prøv igen om lidt.", "Nothing has been booked. Please try again in a moment.", "Es wurde nichts gebucht. Versucht es gleich noch einmal.")}</p>`;
+    if (S.quote) return `<p><span class="bk-big">${fmtKr(S.quote.total)}</span> ${tr("i alt", "total", "gesamt")}${S.quote.demo ? '<span class="bk-demo">Demo</span>' : ""}</p><p class="sub">${plural(S.quote.nights, ...NIGHT)} · ${plural(guests(), ...GUEST)} · ${S.quote.feesNote}</p>`;
+    if (S.start && !S.end) return `<p class="bk-big">${tr("Vælg afrejsedato", "Choose a check-out date", "Abreisedatum wählen")}</p><p class="sub">${tr("Samlet pris vises, når perioden er komplet.", "The total price appears once the stay is complete.", "Der Gesamtpreis erscheint, sobald der Zeitraum vollständig ist.")}</p>`;
+    return `<p class="bk-big">${tr("Tilføj datoer for priser", "Add dates for prices", "Reisedaten für Preise hinzufügen")}</p>`;
   }
   function renderBooking() {
     $(".bk-head", card).innerHTML = headHTML();
-    V("start").forEach(el => { el.textContent = S.start ? fmtShort(S.start) : "Tilføj dato"; el.classList.toggle("has-value", !!S.start); });
-    V("end").forEach(el => { el.textContent = S.end ? fmtShort(S.end) : "Tilføj dato"; el.classList.toggle("has-value", !!S.end); });
-    V("guests").forEach(el => { el.textContent = plural(guests(), "gæst", "gæster"); });
+    V("start").forEach(el => { el.textContent = S.start ? fmtShort(S.start) : tr("Tilføj dato", "Add date", "Datum hinzufügen"); el.classList.toggle("has-value", !!S.start); });
+    V("end").forEach(el => { el.textContent = S.end ? fmtShort(S.end) : tr("Tilføj dato", "Add date", "Datum hinzufügen"); el.classList.toggle("has-value", !!S.end); });
+    V("guests").forEach(el => { el.textContent = plural(guests(), ...GUEST); });
     V("adults").forEach(el => { el.textContent = S.adults; });
     V("children").forEach(el => { el.textContent = S.children; });
     const full = guests() >= L.maxGuests;
@@ -513,13 +522,13 @@
     $('[data-step="children:1"]').disabled = full;
     const cap = V("cap")[0];
     cap.classList.toggle("is-hit", full);
-    cap.innerHTML = `${full ? `Huset har plads til højst ${L.maxGuests} gæster.` : `Højst ${L.maxGuests} gæster.`}${L.guestNote ? ` ${esc(L.guestNote)}` : ""}${full && L.capAlt ? ` <a href="${L.capAlt.href}">${esc(L.capAlt.text)}</a>` : ""}`;
+    cap.innerHTML = `${full ? tr(`Huset har plads til højst ${L.maxGuests} gæster.`, `The house sleeps a maximum of ${L.maxGuests} guests.`, `Das Haus bietet Platz für höchstens ${L.maxGuests} Gäste.`) : tr(`Højst ${L.maxGuests} gæster.`, `Maximum ${L.maxGuests} guests.`, `Höchstens ${L.maxGuests} Gäste.`)}${L.guestNote ? ` ${esc(L.guestNote)}` : ""}${full && L.capAlt ? ` <a href="${L.capAlt.href}">${esc(L.capAlt.text)}</a>` : ""}`;
 
     // Error beside the date controls
     const err = $("#bk-dates-error");
     const dateCells = $$('.bk-dates .bk-cell', card);
     if (S.error === "unavailable") {
-      err.innerHTML = `${ic("alert", "ic--sm")}<span>De valgte datoer er optaget.</span>`;
+      err.innerHTML = `${ic("alert", "ic--sm")}<span>${tr("De valgte datoer er optaget.", "The chosen dates are unavailable.", "Die gewählten Daten sind belegt.")}</span>`;
       err.classList.add("is-visible");
       dateCells.forEach(c => c.setAttribute("aria-invalid", "true"));
     } else {
@@ -528,24 +537,24 @@
     }
 
     // Popover head
-    $("#pop-dates-title").textContent = S.start && S.end ? plural(nights(S.start, S.end), "nat", "nætter") : S.start ? "Vælg afrejsedato" : "Vælg ankomstdato";
-    V("range").forEach(el => { el.textContent = S.start && S.end ? `${fmtMed(S.start)} – ${fmtMed(S.end)}` : "Tilføj rejsedatoer for at se den præcise pris"; });
+    $("#pop-dates-title").textContent = S.start && S.end ? plural(nights(S.start, S.end), ...NIGHT) : S.start ? tr("Vælg afrejsedato", "Choose a check-out date", "Abreisedatum wählen") : tr("Vælg ankomstdato", "Choose a check-in date", "Anreisedatum wählen");
+    V("range").forEach(el => { el.textContent = S.start && S.end ? `${fmtMed(S.start)} – ${fmtMed(S.end)}` : tr("Tilføj rejsedatoer for at se den præcise pris", "Add travel dates to see the exact price", "Reisedaten hinzufügen, um den genauen Preis zu sehen"); });
 
     // Primary action
     const btn = $('[data-action="primary"]', card);
     btn.removeAttribute("aria-disabled");
-    if (S.loading) { btn.textContent = "Tjekker…"; btn.setAttribute("aria-disabled", "true"); }
-    else if (S.quote) btn.textContent = "Fortsæt til booking";
-    else if (S.error === "engine") btn.textContent = "Prøv igen";
-    else if (S.error === "unavailable") btn.textContent = "Vælg andre datoer";
-    else btn.textContent = "Tjek ledighed";
+    if (S.loading) { btn.textContent = tr("Tjekker…", "Checking…", "Wird geprüft…"); btn.setAttribute("aria-disabled", "true"); }
+    else if (S.quote) btn.textContent = tr("Fortsæt til booking", "Continue to booking", "Weiter zur Buchung");
+    else if (S.error === "engine") btn.textContent = tr("Prøv igen", "Try again", "Erneut versuchen");
+    else if (S.error === "unavailable") btn.textContent = tr("Vælg andre datoer", "Choose other dates", "Andere Daten wählen");
+    else btn.textContent = tr("Tjek ledighed", "Check availability", "Verfügbarkeit prüfen");
 
     const note = V("note")[0];
-    if (S.error === "engine") note.innerHTML = `Skriv til os i stedet: <span class="missing">kontakt-e-mail mangler</span>`;
+    if (S.error === "engine") note.innerHTML = `${tr("Skriv til os i stedet", "Write to us instead", "Schreibt uns stattdessen")}: <a href="https://wa.me/4525882558" rel="noopener">${tr("Skriv til os på WhatsApp", "Message us on WhatsApp", "Schreibt uns auf WhatsApp")}</a>`;
     else note.innerHTML = S.note || "";
 
     $$("[data-summary]").forEach(el => { el.innerHTML = summaryHTML(); });
-    $(".mobile-bar .btn").textContent = S.quote ? "Fortsæt" : "Tjek ledighed";
+    $(".mobile-bar .btn").textContent = S.quote ? tr("Fortsæt", "Continue", "Weiter") : tr("Tjek ledighed", "Check availability", "Verfügbarkeit prüfen");
   }
 
   /* ---------------- Popovers ---------------- */
@@ -630,7 +639,7 @@
     const act = a.dataset.action;
     if (act === "primary") {
       if (S.loading) return;
-      if (S.quote) { S.note = "<strong>Prototype:</strong> her overtager booking-motoren betaling og bekræftelse."; renderBooking(); return; }
+      if (S.quote) { S.note = tr("<strong>Prototype:</strong> her overtager booking-motoren betaling og bekræftelse.", "<strong>Prototype:</strong> this is where the booking engine takes over payment and confirmation.", "<strong>Prototyp:</strong> Hier übernimmt die Buchungs-Engine Zahlung und Bestätigung."); renderBooking(); return; }
       if (S.error === "engine") { requestQuote(); return; }
       openPop("dates", a);
     }
@@ -673,7 +682,7 @@
     stageImg.src = P[gi].src; stageImg.alt = P[gi].alt;
     gCount.textContent = `${gi + 1} / ${P.length}`;
     $$("[data-thumb]").forEach(t => t.setAttribute("aria-current", String(+t.dataset.thumb === gi)));
-    if (announce) V("glive")[0].textContent = `Billede ${gi + 1} af ${P.length}: ${P[gi].alt}`;
+    if (announce) V("glive")[0].textContent = `${tr("Billede", "Photo", "Foto")} ${gi + 1} ${tr("af", "of", "von")} ${P.length}: ${P[gi].alt}`;
   }
   $$("[data-thumb]").forEach(t => t.addEventListener("click", () => showPhoto(+t.dataset.thumb, true)));
   $$("[data-gnav]").forEach(b => b.addEventListener("click", () => showPhoto(gi + Number(b.dataset.gnav), true)));
@@ -716,7 +725,7 @@
     const showOriginal = b.getAttribute("aria-pressed") !== "true";
     b.setAttribute("aria-pressed", String(showOriginal));
     $(`[data-rv="${i}"]`).textContent = showOriginal ? r.text : r.translation;
-    b.textContent = showOriginal ? "Vis oversættelse" : `Oversat fra ${LANGS[r.lang] || r.lang} · Vis original`;
+    b.textContent = showOriginal ? tr("Vis oversættelse", "Show translation", "Übersetzung anzeigen") : `${tr("Oversat fra", "Translated from", "Übersetzt aus dem")} ${LANGS[r.lang] || r.lang} · ${tr("Vis original", "Show original", "Original anzeigen")}`;
   }));
 
   // "Læs mere" only where the text is actually clamped
@@ -726,7 +735,7 @@
     btn.addEventListener("click", () => {
       const open = box.classList.toggle("is-open");
       btn.setAttribute("aria-expanded", String(open));
-      btn.textContent = open ? "Vis mindre" : "Læs mere";
+      btn.textContent = open ? tr("Vis mindre", "Show less", "Weniger anzeigen") : tr("Læs mere", "Read more", "Mehr lesen");
     });
   });
 
@@ -751,6 +760,29 @@
     clearTimeout(rt);
     rt = setTimeout(() => { renderCalendars(); onScroll(); if (!isSheet()) closeSheet(); }, 150);
   });
+
+  /* Location map: Leaflet (window.L — L here is the listing) + light CARTO tiles, zoomed in on the
+     house, forest pin with the logo. Built when the section nears the viewport so tiles don't load with the page. */
+  const mapEl = $("#house-map");
+  if (mapEl && window.L && L.pin) {
+    const io = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      const map = window.L.map(mapEl, { scrollWheelZoom: false }).setView(L.pin, 14);
+      /* OpenStreetMap standard tiles (CARTO basemaps now need an API key). Fine for the prototype; pick a keyed provider before launch. */
+      window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+      const icon = window.L.divIcon({
+        className: "map-pin",
+        html: '<span class="map-pin__head"><img src="../assets/brand/logo-cream.png" alt=""></span>',
+        iconSize: [44, 54], iconAnchor: [22, 52]
+      });
+      window.L.marker(L.pin, { icon, keyboard: false, title: L.name }).addTo(map);
+    }, { rootMargin: "300px" });
+    io.observe(mapEl);
+  }
 
   showPhoto(0, false);
   renderBooking();

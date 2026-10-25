@@ -76,11 +76,14 @@ window.LISTING = {
     { name: "Sandra", date: "2026-07", context: "4 nætter", rating: 5, lang: "da", text: "Vi har sådan nydt 4 overnatninger i Tiny Oak House, som fuldstændig levede op til vores forventninger og mere til. Det fineste lille hus, hvor der ikke var en finger at sætte på noget; rent, pænt og smagfuldt, og hvor det mærkes at værterne Brian og Mona har gjort sig umage for at skabe skønne rammer for deres gæster. Et af de bedste Airbnb, vi har besøgt, og som vi klart kan anbefale." }
   ],
 
-  map: { title: "Omtrentlig beliggenhed: området ved Klitmøller og Nationalpark Thy", bbox: "8.40%2C56.95%2C8.75%2C57.08" },
+  map: { title: "Beliggenhed: området ved Klitmøller og Nationalpark Thy", bbox: "8.40%2C56.95%2C8.75%2C57.08" },
+  /* Brian's marked screenshot (2026-10-25): small house west of no. 17.
+     Estimated from the marked position and OSM address point; not a surveyed coordinate. */
+  pin: [56.93009, 8.44937],
   mapIntro: "Nationalpark Thy fra hoveddøren.",
   places: [["waves", "Cold Hawaii, Klitmøller", "5 min i bil"], ["cart", "Indkøb", "3 min"], ["tree", "Vandre- og cykelstier", "Fra døren"], ["star", "Mørk stjernehimmel", "Fra terrassen"]],
 
-  hostLine: "Tiny Oak House ligger på vores egen grund. Vi svarer personligt — på dansk eller tysk.",
+  hostLine: "Tiny Oak House ligger på vores egen grund. Vi svarer personligt — på dansk, engelsk eller tysk.",
 
   rules: [["clock", "Tjek ind efter kl. 16:00"], ["clock", "Tjek ud før kl. 12:00"], ["users", "Højst 4 gæster"], ["nopets", "Ingen kæledyr"], ["moon", "Ro mellem 23:00 og 07:00"], ["nopets", "Ingen fester · rygning forbudt"], ["sparkle", "I gør selv huset rent før afrejse"]],
   safety: [["car", "Huset ligger ved en vej — trafik kan høres"], ["stairs", "Trapper til hemsene · ikke egnet til babyer under 2 år"], ["alarm", "Røgalarm og kuliltealarm"], ["extinguisher", "Brandslukker og førstehjælpskasse"]]

@@ -65,11 +65,13 @@ window.LISTING = {
     { name: "Bo", date: null, context: null, lang: "da", text: "Rigtig hyggelig bolig med en varm og indbydende atmosfære. Der var tænkt over de små detaljer, som gjorde opholdet ekstra behageligt." }
   ],
 
-  map: { title: "Omtrentlig beliggenhed: Vorupør og Nationalpark Thy", bbox: "8.30%2C56.91%2C8.48%2C56.99" },
+  map: { title: "Beliggenhed: Vorupør og Nationalpark Thy", bbox: "8.30%2C56.91%2C8.48%2C56.99" },
+  /* Map pin: Sandtornvej 51, Vorupør (geocoded via OpenStreetMap Nominatim, 2026-10-25). */
+  pin: [56.94126, 8.37741],
   mapIntro: "Vorupør i hjertet af Nationalpark Thy.",
   places: [["waves", "Vesterhavet", "ca. 1 km"], ["pin", "Vorupør Landingsplads", "ca. 2 km"], ["cart", "Indkøb", "800 m"], ["waves", "Cold Hawaii", "Kort køretur"]],
 
-  hostLine: "Vi driver begge huse selv og svarer personligt — på dansk eller tysk.",
+  hostLine: "Vi driver begge huse selv og svarer personligt — på dansk, engelsk eller tysk.",
 
   rules: [["clock", "Tjek ind efter kl. 16:00"], ["clock", "Tjek ud før kl. 12:00"], ["users", "Højst 5 gæster · 6 inkl. børn og spædbørn"], ["nopets", "Ingen kæledyr"], ["moon", "Ro mellem 23:00 og 07:00"], ["nopets", "Ingen fester · rygning forbudt"], ["sparkle", "I gør selv huset rent før afrejse"]],
   safety: [["alarm", "Røgalarm"], ["alert", "Ingen kuliltealarm angivet"], ["extinguisher", "Brandslukker og førstehjælp"], ["flame", "Brændeovn i opholdsrummet"]]

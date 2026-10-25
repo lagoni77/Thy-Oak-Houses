@@ -1,0 +1,39 @@
+{
+  "created": "2026-10-24",
+  "refinery_outcome": "implement",
+  "supported_mainframe_object": "03_THY_OAK_HOUSES/04_Direct_Booking_Website/plans/2026-10-24-front-page-refinement.md",
+  "images": [
+    {
+      "file": "assets/ocean/photos/ocean-23.jpg",
+      "source": "Mainframe Ocean listing photo registry",
+      "caption": "Vorupør mole ved solnedgang",
+      "changes": "CSS crop only; existing projected asset"
+    },
+    {
+      "file": "assets/place/thy-nationalpark.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hanstholm_Wildreservat_(2).jpg",
+      "author": "Ragnar1904",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Resized to 1200px, JPEG recompression, CSS crop; derivative under CC BY-SA 4.0"
+    },
+    {
+      "file": "assets/place/cold-hawaii.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Klitm%C3%B8ller,_Denmark_(Unsplash).jpg",
+      "author": "Oliver Raatz",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Resized to 1200px, JPEG recompression, CSS crop"
+    },
+    {
+      "file": "assets/place/deer-dunes.jpg",
+      "source": "Brian supplied image in TOH build chat, 2026-10-24",
+      "original_filename": "1-Indsat-billede-1.jpg",
+      "author": null,
+      "license": null,
+      "location_verified": false,
+      "usage": "User-selected local prototype image; exact photographer, license and location not supplied",
+      "changes": "Resized to 1200px; JPEG recompression; CSS crop"
+    }
+  ]
+}

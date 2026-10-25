@@ -3,80 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Om os · Thy Oak Houses</title>
-<meta name="description" content="Brian og Mona — værterne bag Tiny Oak House og Ocean Oak House i Nationalpark Thy.">
-<link rel="icon" href="../assets/brand/logo.png">
+<title data-i18n="titleAbout">Om os · Thy Oak Houses</title>
+<meta name="description" data-i18n-attr="content:descAbout" content="Brian og Mona — værterne bag Tiny Oak House og Ocean Oak House i Nationalpark Thy.">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/brand/favicon-512.png?v=2">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles/listing.css">
 </head>
 <body>
-<a class="skip" href="#main">Spring til indhold</a>
-<div class="proto-flag">Prototype v3 · Om os</div>
+<a class="skip" href="#main" data-i18n="skip">Spring til indhold</a>
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="../"><img src="../assets/brand/logo.png" alt="" width="34" height="44"><span>Thy Oak Houses</span></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
-    <nav id="site-nav" class="nav" aria-label="Hovedmenu">
+    <a class="brand" href="../"><img src="../assets/brand/logo-cream.png" alt="" width="32" height="41"><span>Thy Oak Houses<small data-i18n="brandSmall">Nationalpark Thy</small></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="menu">Menu</span></button>
+    <nav id="site-nav" class="nav" aria-label="Hovedmenu" data-i18n-attr="aria-label:navLabel">
       <a href="../tiny/">Tiny Oak House</a>
       <a href="../ocean/">Ocean Oak House</a>
-      <a href="../om-os/" aria-current="page">Om os</a>
+      <a href="../#stedet" data-i18n="navPlace">Stedet</a>
+      <a href="../om-os/" aria-current="page" data-i18n="navAbout">Om os</a>
+      <div class="lang-switch lang-switch--menu" data-lang-slot></div>
     </nav>
+    <div class="lang-switch lang-switch--bar" data-lang-slot></div>
   </div>
 </header>
 
-<main id="main" class="wrap about">
-  <h1>Brian &amp; Mona</h1>
-  <p class="intro">Vi er værterne bag Tiny Oak House og Ocean Oak House i Nationalpark Thy.</p>
-  <p class="content-gap"><strong>MVP-indhold mangler:</strong> et rigtigt foto af Brian og Mona. Siden viser bevidst intet portræt, indtil det findes.</p>
-
-  <section aria-labelledby="h-thy">
-    <h2 id="h-thy">Thy og de to huse</h2>
-    <p>Tiny Oak House ligger på vores egen grund i en lille landsby, fem minutter fra Cold Hawaii. Ocean Oak House ligger i et roligt sommerhusområde i Vorupør Klit, en kilometer fra Vesterhavet.</p>
-  </section>
-
-  <section aria-labelledby="h-trust">
-    <h2 id="h-trust">Trygt at booke direkte</h2>
-    <ul class="proof">
-      <li><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg>Superhost på Airbnb · 2 år</li>
-      <li>Top 5 % af værter</li>
-      <li>Begge huse: Gæsternes favorit</li>
-      <li>4,96 samlet · 125 anmeldelser</li>
-    </ul>
-    <p style="margin-top:16px" class="sub">Kilde: Airbnb. <span class="missing">tal verificeres før lancering</span></p>
-  </section>
-
-  <section aria-labelledby="h-contact">
-    <h2 id="h-contact">Kontakt</h2>
-    <p>Vi svarer personligt, på dansk eller tysk.</p>
-    <p style="margin-top:8px"><span class="missing">kontakt-e-mail og telefon mangler</span></p>
-  </section>
-
-  <section aria-labelledby="h-houses">
-    <h2 id="h-houses">Husene</h2>
-    <div class="houses">
-      <a class="house" href="../tiny/"><img src="../assets/tiny/hero.jpg" alt=""><strong>Tiny Oak House</strong><span>Nationalpark Thy · 4 gæster</span></a>
-      <a class="house" href="../ocean/"><img src="../assets/ocean/hero.jpg" alt=""><strong>Ocean Oak House</strong><span>Vorupør Klit · 5 gæster</span></a>
-    </div>
-  </section>
-</main>
+<main id="main" class="wrap about"></main>
 
 <footer class="site-footer">
   <div class="wrap">
     <div class="cols">
-      <div><a class="brand" href="../"><img src="../assets/brand/logo-cream.png" alt="" width="40" height="52"><span>Thy Oak Houses</span></a><p>To huse i Nationalpark Thy, Nordjylland.</p></div>
-      <div><h3>Husene</h3><ul><li><a href="../tiny/">Tiny Oak House</a></li><li><a href="../ocean/">Ocean Oak House</a></li></ul></div>
-      <div><h3>Om os</h3><ul><li><a href="../om-os/">Brian &amp; Mona</a></li><li><span class="missing">kontakt-e-mail mangler</span></li></ul></div>
-      <div><h3>Politikker</h3><ul><li><span class="missing">afbestilling</span></li><li><span class="missing">privatliv</span></li></ul></div>
+      <div><a class="brand" href="../"><img src="../assets/brand/logo-cream.png" alt="" width="28" height="36"><span>Thy Oak Houses</span></a><p data-i18n="footBlurb">To huse i Nationalpark Thy, Nordjylland.</p></div>
+      <div><h3 data-i18n="footHouses">Husene</h3><ul><li><a href="../tiny/">Tiny Oak House</a></li><li><a href="../ocean/">Ocean Oak House</a></li></ul></div>
+      <div><h3 data-i18n="footAbout">Om os</h3><ul><li><a href="../om-os/">Brian &amp; Mona</a></li><li><a href="https://wa.me/4525882558" rel="noopener">WhatsApp</a></li></ul></div>
+      <div><h3 data-i18n="footPolicies">Politikker</h3><ul><li><a href="../politikker/#afbestilling" data-i18n="footCancel">afbestilling</a></li><li><a href="../politikker/#privatliv" data-i18n="footPrivacy">privatliv</a></li></ul></div>
     </div>
-    <div class="legal"><span>© 2026 Thy Oak Houses</span><span>Dansk · Deutsch</span></div>
+    <div class="legal"><span>© 2026 Thy Oak Houses</span><span data-i18n="footLegal">Forhåndsvisning · booking er endnu ikke tilgængelig</span></div>
   </div>
 </footer>
-<script>
-  var t = document.querySelector(".nav-toggle"), n = document.getElementById("site-nav");
-  t.addEventListener("click", function () { var o = n.classList.toggle("is-open"); t.setAttribute("aria-expanded", String(o)); });
-</script>
+<script src="../scripts/i18n.js"></script>
+<script src="../data/photos.generated.js"></script>
+<script src="../data/photos.en.js"></script>
+<script src="../data/photos.de.js"></script>
+<script src="../data/review-stats.js"></script>
+<script src="../data/tiny.js"></script>
+<script src="../data/tiny.en.js"></script>
+<script src="../data/tiny.de.js"></script>
+<script>window.ABOUT_LISTINGS = { tiny: window.LISTING };</script>
+<script src="../data/ocean.js"></script>
+<script src="../data/ocean.en.js"></script>
+<script src="../data/ocean.de.js"></script>
+<script>window.ABOUT_LISTINGS.ocean = window.LISTING; delete window.LISTING;</script>
+<script src="../scripts/about.js"></script>
 </body>
 </html>
