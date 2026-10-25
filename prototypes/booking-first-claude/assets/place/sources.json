@@ -27,13 +27,13 @@
     },
     {
       "file": "assets/place/deer-dunes.jpg",
-      "source": "Brian supplied image in TOH build chat, 2026-10-24",
-      "original_filename": "1-Indsat-billede-1.jpg",
-      "author": null,
+      "source": "AI-generated image supplied by Brian in this chat, 2026-10-25",
+      "original_filename": "deer-dunes-generated-2026-10-25.png",
+      "author": "AI-generated with ChatGPT, supplied by Brian",
       "license": null,
       "location_verified": false,
-      "usage": "User-selected local prototype image; exact photographer, license and location not supplied",
-      "changes": "Resized to 1200px; JPEG recompression; CSS crop"
+      "usage": "Brian approved this generated area illustration for the site; not documentary photography of a verified Thy location. No legal clearance claim.",
+      "changes": "JPEG conversion at quality 85; CSS crop"
     }
   ]
 }

@@ -139,7 +139,7 @@
         <h2 id="h-place">${tr("Havet, heden og alt det imellem", "The sea, the heath and everything in between", "Das Meer, die Heide und alles dazwischen")}</h2>
       </div>
     </div>
-    <img src="${B}assets/place/deer-dunes.jpg" alt="${tr("Kronhjorte i klitterne med heden bag sig", "Red deer in the dunes with the heath behind them", "Rothirsche in den Dünen, dahinter die Heide")}" loading="lazy" decoding="async">
+    <img src="${B}assets/place/deer-dunes.jpg" alt="${tr("AI-genereret illustration af kronhjorte i klitterne", "AI-generated illustration of red deer in the dunes", "KI-generierte Illustration von Rothirschen in den Dünen")}" loading="lazy" decoding="async">
   </div>
 
   <div class="section place--after-band">
