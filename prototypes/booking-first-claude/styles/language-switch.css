@@ -1,0 +1,11 @@
+/* Shared segmented language control; canonical design: Mainframe DESIGN_SYSTEM.md. */
+:root { --toh-gold-text: #80601F; }
+.lang-switch { display: inline-flex; align-items: center; flex: none; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.14); font: 600 12px/20px var(--body); letter-spacing: .08em; text-transform: uppercase; }
+.lang-switch button { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 30px; padding: 4px 8px; margin: 0; border: 0; border-radius: 999px; font: inherit; letter-spacing: inherit; color: rgba(255,255,255,.75); background: transparent; cursor: pointer; transition: color .2s ease, background .2s ease; }
+.lang-switch button:hover { color: #fff; background: rgba(255,255,255,.09); }
+.lang-switch button[aria-pressed="true"] { color: var(--toh-gold-text); background: #FAF7F2; }
+.lang-switch button:focus-visible { outline: 2px solid var(--brass-light, #D8B66E); outline-offset: 3px; }
+.header.is-scrolled .lang-switch, .lang-switch--menu { background: rgba(24,60,41,.09); }
+.header.is-scrolled .lang-switch button, .lang-switch--menu button { color: var(--muted); }
+.header.is-scrolled .lang-switch button:hover, .lang-switch--menu button:hover { color: var(--ink); background: rgba(24,60,41,.07); }
+.header.is-scrolled .lang-switch button[aria-pressed="true"], .lang-switch--menu button[aria-pressed="true"] { color: var(--toh-gold-text); background: #FAF7F2; }

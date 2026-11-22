@@ -95,8 +95,8 @@
       <a href="#om-os">${I18N.s("navAbout")}</a>
       <div class="lang-switch lang-switch--menu" data-lang-slot></div>
     </nav>
-    <div class="lang-switch lang-switch--bar" data-lang-slot></div>
     <a class="btn btn--sm header__cta" href="#husene">${I18N.s("cta")}</a>
+    <div class="lang-switch lang-switch--bar" data-lang-slot></div>
   </div>
 </header>
 

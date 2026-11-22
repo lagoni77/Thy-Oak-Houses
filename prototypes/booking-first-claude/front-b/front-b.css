@@ -1,3 +1,4 @@
+@import url("../styles/language-switch.css");
 /* Variant B — Casa Alondra type and composition, TOH forest/linen palette. Self-contained. */
 :root {
   --forest: #183C29; --forest-hover: #122D1E;
@@ -66,15 +67,6 @@ a { color: inherit; }
 .header.is-scrolled .header__cta { background: var(--forest); color: #fff; }
 .header.is-scrolled .header__cta:hover { background: var(--forest-hover); }
 /* Language switcher (DA / EN): forest header → light scrolled header; --menu copy sits in the mobile menu panel. */
-.lang-switch { display: inline-flex; align-items: center; flex: none; font: 500 .8125rem/20px var(--body); letter-spacing: .08em; text-transform: uppercase; }
-.lang-switch button { position: relative; font: inherit; letter-spacing: inherit; text-transform: inherit; color: rgba(255,255,255,.62); background: none; border: 0; border-bottom: 2px solid transparent; padding: 4px 0; margin: 0; cursor: pointer; transition: color .25s ease, border-color .25s ease; }
-.lang-switch button + button { margin-left: 14px; }
-.lang-switch button + button::before { content: ""; position: absolute; left: -8px; top: 50%; width: 1px; height: 12px; background: currentColor; opacity: .4; transform: translateY(-50%); }
-.lang-switch button:hover { color: #fff; }
-.lang-switch button[aria-pressed="true"] { color: #fff; border-bottom-color: var(--brass-light); }
-.header.is-scrolled .lang-switch button { color: var(--muted); }
-.header.is-scrolled .lang-switch button:hover { color: var(--ink); }
-.header.is-scrolled .lang-switch button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--brass); }
 .lang-switch--menu { display: none; }
 .nav-toggle { display: none; margin-left: auto; align-items: center; gap: 8px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 9px 16px; font: 500 .875rem var(--body); cursor: pointer; transition: background .25s ease, color .25s ease, border-color .25s ease; }
 .header.is-scrolled .nav-toggle { background: var(--card); color: var(--ink); border-color: var(--hairline); }
@@ -175,10 +167,7 @@ a { color: inherit; }
   .nav a, .header.is-scrolled .nav a { color: var(--ink); }
   .nav a:last-child { border-bottom: 0; }
   .lang-switch--bar { display: none; }
-  .lang-switch--menu { display: flex; padding: 10px 0 8px; }
-  .lang-switch--menu button, .header.is-scrolled .lang-switch--menu button { color: var(--muted); padding: 8px 2px; }
-  .lang-switch--menu button:hover, .header.is-scrolled .lang-switch--menu button:hover { color: var(--ink); }
-  .lang-switch--menu button[aria-pressed="true"], .header.is-scrolled .lang-switch--menu button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--brass); }
+  .lang-switch--menu { display: inline-flex; margin: 10px 0 8px; align-self: flex-start; }
   .place__photo { order: -1; }
   .place__photo img { aspect-ratio: 4 / 3; }
 }

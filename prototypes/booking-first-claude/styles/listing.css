@@ -1,3 +1,4 @@
+@import url("language-switch.css");
 /* Thy Oak Houses — booking-first prototype v3 (Claude variant)
    The agreed sweet spot:
    · Airbnb mechanics — date popover, guest steppers, icon amenities, sticky
@@ -99,12 +100,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* Language switcher (DA / EN) — forest header; the --menu copy lives inside the mobile menu panel. */
 .site-header .wrap > .nav { margin-left: auto; }
-.lang-switch { display: inline-flex; align-items: center; flex: none; font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.lang-switch button { position: relative; font: inherit; letter-spacing: inherit; text-transform: inherit; line-height: 20px; color: rgba(255,255,255,.62); background: none; border: 0; border-bottom: 2px solid transparent; padding: 4px 0; margin: 0; cursor: pointer; transition: color var(--ease), border-color var(--ease); }
-.lang-switch button + button { margin-left: 14px; }
-.lang-switch button + button::before { content: ""; position: absolute; left: -8px; top: 50%; width: 1px; height: 12px; background: currentColor; opacity: .4; transform: translateY(-50%); }
-.lang-switch button:hover { color: var(--white); }
-.lang-switch button[aria-pressed="true"] { color: var(--white); border-bottom-color: var(--brass-light); }
 .lang-switch--menu { display: none; }
 .review__lang { color: var(--muted); margin-right: 10px; padding-right: 10px; border-right: 1px solid var(--hairline); }
 
@@ -490,10 +485,7 @@ td.range-start.range-end { background: none; }
   .nav a { padding: 12px 0; border-bottom: 1px solid var(--hairline); }
   .nav a:last-child { border-bottom: 0; }
   .lang-switch--bar { display: none; }
-  .lang-switch--menu { display: flex; padding: 10px 0 8px; }
-  .lang-switch--menu button { color: var(--muted); padding: 8px 2px; }
-  .lang-switch--menu button:hover { color: var(--ink); }
-  .lang-switch--menu button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+  .lang-switch--menu { display: inline-flex; margin: 10px 0 8px; align-self: flex-start; }
   .nav a[aria-current="page"] { border-bottom-color: var(--hairline); text-decoration: underline; text-decoration-color: var(--forest); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 }
 

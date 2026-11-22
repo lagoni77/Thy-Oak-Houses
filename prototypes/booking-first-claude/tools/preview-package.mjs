@@ -9,13 +9,13 @@ function filesUnder(root, relative) {
   if (fs.lstatSync(full).isSymbolicLink()) throw new Error(`Symlink not allowed: ${relative}`);
   return fs.statSync(full).isDirectory()
     ? fs.readdirSync(full).flatMap(name => filesUnder(root, path.join(relative, name)))
-    : [relative];
+    : [relative.split(path.sep).join('/')];
 }
 
 export function preparePreview(root) {
   const selected = [
     'index.html', 'tiny/index.html', 'ocean/index.html', 'om-os/index.html', 'politikker/index.html',
-    'front-b/front-b.js', 'front-b/front-b.css', 'styles/listing.css',
+    'front-b/front-b.js', 'front-b/front-b.css', 'styles/listing.css', 'styles/language-switch.css',
     ...['i18n', 'listing', 'about-redirect', 'policies'].map(name => `scripts/${name}.js`),
     ...['tiny', 'ocean', 'tiny.en', 'tiny.de', 'ocean.en', 'ocean.de',
       'photos.generated', 'photos.en', 'photos.de', 'review-stats'].map(name => `data/${name}.js`),
