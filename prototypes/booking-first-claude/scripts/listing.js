@@ -761,14 +761,14 @@
     rt = setTimeout(() => { renderCalendars(); onScroll(); if (!isSheet()) closeSheet(); }, 150);
   });
 
-  /* Location map: Leaflet (window.L — L here is the listing) + light CARTO tiles, zoomed in on the
+  /* Location map: Leaflet (window.L — L here is the listing) + OpenStreetMap tiles, showing the Thy area around the
      house, forest pin with the logo. Built when the section nears the viewport so tiles don't load with the page. */
   const mapEl = $("#house-map");
   if (mapEl && window.L && L.pin) {
     const io = new IntersectionObserver(es => {
       if (!es.some(e => e.isIntersecting)) return;
       io.disconnect();
-      const map = window.L.map(mapEl, { scrollWheelZoom: false }).setView(L.pin, 14);
+      const map = window.L.map(mapEl, { scrollWheelZoom: false }).setView(L.pin, 11);
       /* OpenStreetMap standard tiles (CARTO basemaps now need an API key). Fine for the prototype; pick a keyed provider before launch. */
       window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,

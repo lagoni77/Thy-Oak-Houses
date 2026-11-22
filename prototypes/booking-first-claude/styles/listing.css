@@ -303,7 +303,8 @@ td.range-start.range-end { background: none; }
 .rev-disclosure a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
 
 .location { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; }
-.map-wrap { aspect-ratio: 4 / 3; border-radius: var(--r-media); overflow: hidden; position: relative; background: var(--sage-tint); border: 1px solid var(--hairline); }
+/* Desktop: the grid row stretches the map to the height of the places list beside it. */
+.map-wrap { min-height: 280px; border-radius: var(--r-media); overflow: hidden; position: relative; background: var(--sage-tint); border: 1px solid var(--hairline); }
 .map-wrap .map { width: 100%; height: 100%; }
 .map-wrap .leaflet-container { font-family: var(--body); background: var(--sage-tint); }
 .map-wrap .leaflet-tile-pane { filter: saturate(.55) sepia(.12) brightness(1.03); }
@@ -454,6 +455,7 @@ td.range-start.range-end { background: none; }
   .page { grid-template-columns: 1fr; }
   .subnav__cta { display: none; }
   .location { grid-template-columns: 1fr; }
+  .map-wrap { aspect-ratio: 7 / 3; }
   .rev-head { grid-template-columns: 1fr; gap: 24px; }
   .hosts { grid-template-columns: auto minmax(0, 1fr); }
   .hosts .btn-outline { grid-column: 1 / -1; justify-self: start; }
