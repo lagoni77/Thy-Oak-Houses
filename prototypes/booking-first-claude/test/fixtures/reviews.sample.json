@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "version": "ba4e227cc8c2ee7d778744bf05bb4b34cd83643674c676ce88fae7a2f45e47df",
+  "generated_at": "2026-11-23T10:46:01.250Z",
+  "source_checked_at": "2026-11-23T10:43:47.266Z",
+  "content_changed_at": "2026-11-23T10:46:01.250Z",
+  "source": "Hospitable (Airbnb-anmeldelser)",
+  "houses": {
+    "tiny": {
+      "count": 135,
+      "rating_avg": 4.955555555555556,
+      "updated": "2026-11-15",
+      "airbnb_reviews_url": "https://www.airbnb.dk/rooms/644138955267919633/reviews",
+      "by_platform": {
+        "airbnb": {
+          "count": 135,
+          "rating_avg": 4.955555555555556
+        }
+      }
+    },
+    "ocean": {
+      "count": 67,
+      "rating_avg": 4.985074626865671,
+      "updated": "2026-11-17",
+      "airbnb_reviews_url": "https://www.airbnb.dk/rooms/1515234210652620750/reviews",
+      "by_platform": {
+        "airbnb": {
+          "count": 67,
+          "rating_avg": 4.985074626865671
+        }
+      }
+    }
+  },
+  "total": {
+    "count": 202,
+    "rating_avg": 4.965346534653466
+  },
+  "quotes": {
+    "tiny": [
+      {
+        "id": "1c140c41-6406-4e63-ba3c-a0d179047e6b",
+        "first_name": "Lotta",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/User/original/941c4b5a-51b0-4724-8cc3-99205db383aa.jpeg?aki_policy=profile_x_medium",
+        "stay_month": "2026-10",
+        "rating": 5,
+        "lang": "de",
+        "text": "Wir hatten einen fantastischen Aufenthalt in dem Tiny House! Es war alles einwandfrei und wir haben uns rundum wohlgefühlt. Besonders hervorheben möchten wir den tollen und schnellen Service: Als die Batterien der Fernbedienung leer waren, stand keine zehn Minuten später bereits der Sohn mit neuen Batterien vor der Tür. Wirklich super!\n\nAußerdem finden wir es sehr fair, dass man die Endreinigung selbst übernimmt und dadurch keine zusätzlichen Reinigungskosten anfallen.\n\nWir können die Unterkunft uneingeschränkt weiterempfehlen und würden jederzeit wiederkommen! 😊",
+        "translations": {
+          "da": "Vi havde et fantastisk ophold i Tiny House! Alt var upåklageligt, og vi følte os rigtig godt tilpas. Vi vil især fremhæve den gode og hurtige service: Da batterierne i fjernbetjeningen løb tør, stod sønnen ikke engang ti minutter senere ved døren med nye batterier. Virkelig super! Vi synes også, det er meget fair, at man selv står for slutrengøringen, så der ikke kommer ekstra rengøringsgebyr. Vi kan anbefale stedet uden forbehold og vil gerne komme igen når som helst! 😊",
+          "en": "We had a fantastic stay in the tiny house! Everything was perfect and we felt completely at ease. We especially want to highlight the great, fast service: when the remote control batteries ran out, the son was at the door with new batteries less than ten minutes later. Really great! We also think it is very fair that you do the final cleaning yourself, so there are no extra cleaning fees. We can recommend the place without reservation and would come back any time! 😊"
+        }
+      },
+      {
+        "id": "be14334c-01b2-40df-bc0d-11e648770ad4",
+        "first_name": "Anna Greta",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/dc92f6fd-d521-40d6-9162-8e1bbbf3fcdf.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-09",
+        "rating": 5,
+        "lang": "de",
+        "text": "Das Tiny House von Mona und Brian sieht genauso aus wie auf den Fotos und ist sehr geschmackvoll eingerichtet! Wir haben uns direkt wie zuhause gefühlt, es ist unglaublich gemütlich. Wir hatten eine tolle Zeit und wären gerne länger geblieben!",
+        "translations": {
+          "da": "Mona og Brians minihus ser ud præcis som på billederne og er indrettet med god smag. Vi følte os straks hjemme. Det er utroligt hyggeligt. Vi havde det rigtig godt og ville gerne have været der længere!",
+          "en": "Mona and Brian's tiny house looks exactly like the photos and is very tastefully furnished! We felt at home straight away; it is incredibly cosy. We had a great time and would have loved to stay longer!"
+        }
+      },
+      {
+        "id": "7c3ef5b4-f855-479f-8d81-09d77eead15e",
+        "first_name": "Roger",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/66239df4-c26d-4c92-94de-e801ca32f6a8.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-08",
+        "rating": 5,
+        "lang": "de",
+        "text": "Wir waren für fünf Nächte mit unseren beiden Kindern (11 und 14) im Tiny Oak House zu Gast und es war traumhaft schön! Die Unterkunft ist sehr liebevoll eingerichtet, super sauber und total gemütlich. Da kann man sich nur wohl fühlen! Auch an der sehr gut ausgestatteten Küche haben wir uns erfreut und abends immer selbst gekocht. Es war wirklich alles vorhanden, was man dazu braucht.\nDie Nähe zum Nationalpark hat uns sehr gut gefallen. Sogar die Hirsche konnte man röhren hören.\nWir können die Unterkunft vorbehaltlos weiterempfehlen und würden jederzeit wieder kommen.\nWir waren schon in einigen Unterkünften, aber diese hier war ein absolute Highlight!",
+        "translations": {
+          "da": "Vi boede på Tiny Oak House i fem nætter med vores to børn (11 og 14), og det var vidunderligt smukt! Indkvarteringen er meget kærligt indrettet, superrent og meget hyggeligt. Du kan kun føle dig godt tilpas der. Vi var også glade for det meget veludstyrede køkken og lavede altid mad til os selv om aftenen. Der var virkelig alt, hvad du skulle bruge til det. Vi kunne rigtig godt lide, at det lå tæt på nationalparken. Man kunne endda høre hjortene brøle. Vi kan anbefale indkvarteringen uden forbehold og ville komme tilbage når som helst.",
+          "en": "We stayed at Tiny Oak House for five nights with our two children (11 and 14) and it was wonderfully beautiful! The accommodation is very lovingly furnished, super clean and really cosy. You can't help but feel at home there! We also enjoyed the very well-equipped kitchen and cooked for ourselves every evening. There really was everything you need for that. We loved being so close to the national park. You could even hear the stags roaring. We can recommend the accommodation without reservation and would come back any time. We have stayed in quite a few places, but this one was an absolute highlight!"
+        }
+      },
+      {
+        "id": "4d3698ce-1237-4a32-9576-6b7d2e56d01b",
+        "first_name": "Tonia",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/09f0be6b-193e-4bdf-840c-751411ce2e00.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-07",
+        "rating": 5,
+        "lang": "de",
+        "text": "Wir hatten einen wunderschönen Aufenthalt. Das Tiny House ist liebevoll eingerichtet, der Nationalpark vor der Haustüre und Mona & Brian sind äusserst freundliche, hilfsbereite und gut erreichbare Gastgeber. Vielen Dank!",
+        "translations": {
+          "da": "Vi havde et vidunderligt ophold. Tiny House er indrettet med kærlighed, nationalparken ligger lige uden for døren, og Mona og Brian er yderst venlige, hjælpsomme og let tilgængelige værter. Mange tak!",
+          "en": "We had a wonderful stay. The tiny house is lovingly furnished, the national park is right on the doorstep, and Mona & Brian are extremely friendly, helpful and easy-to-reach hosts. Many thanks!"
+        }
+      },
+      {
+        "id": "0c0f9e12-d399-447a-9c68-50abd95a8b31",
+        "first_name": "Sandra",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/286a903d-76a5-49b2-9306-9ad89b2c9856.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-07",
+        "rating": 5,
+        "lang": "da",
+        "text": "Vi har sådan nydt 4 overnatninger i Tiny Oak House, som fuldstændig levede op til vores forventninger og mere til. \nDet fineste lille hus, hvor der ikke var en finger at sætte på noget; rent, pænt og smagfuldt, og hvor det mærkes at værterne Brian og Mona har gjort sig umage for at skabe skønne  rammer for deres gæster. \nDer var tænkt på alt, sådan vi som gæster ikke manglede noget; ligesom vi allerede inden vores ankomst, følte os velkomne. \nEt af de bedste Airbnb, vi har besøgt, og som vi klart kan anbefale. \nVi kommer meget gerne igen:-)",
+        "translations": {
+          "de": "Wir haben vier Nächte im Tiny Oak House sehr genossen; es hat unsere Erwartungen voll erfüllt und mehr als das. Das feinste kleine Haus, an dem es nichts auszusetzen gab: sauber, ordentlich und geschmackvoll, und man merkt, dass sich die Gastgeber Brian und Mona viel Mühe gegeben haben, ihren Gästen einen schönen Rahmen zu schaffen. An alles war gedacht, sodass es uns als Gästen an nichts fehlte; und schon vor unserer Ankunft fühlten wir uns willkommen. Eines der besten Airbnbs, in denen wir je waren, und wir können es klar empfehlen. Wir kommen sehr gerne wieder :-)",
+          "en": "We really enjoyed 4 nights at Tiny Oak House, which fully lived up to our expectations and more. The finest little house, with nothing to fault: clean, neat and tasteful, and you can tell that the hosts Brian and Mona have taken great care to create a lovely setting for their guests. Everything had been thought of, so we as guests lacked nothing; and we already felt welcome before we arrived. One of the best Airbnbs we have stayed at, and one we can clearly recommend. We would love to come again :-)"
+        }
+      },
+      {
+        "id": "654fe025-24d2-43fe-9ca5-10dd40f844f1",
+        "first_name": "Heli",
+        "photo_url": "https://a0.muscache.com/im/users/27626564/profile_pic/1423729501/original.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-07",
+        "rating": 5,
+        "lang": "en",
+        "text": "Tiny house was perfect and everything was as described. We appreciated cleanliness and well equipped kitchen. Black out curtains and comfy beds provided good night  sleeps during bright summer nights.",
+        "translations": {
+          "da": "Tiny house var perfekt, og alt var som beskrevet. Vi satte pris på renligheden og det veludstyrede køkken. Mørklægningsgardiner og gode senge gav en god nattesøvn i de lyse sommernætter.",
+          "de": "Das Tiny House war perfekt und alles war wie beschrieben. Wir haben die Sauberkeit und die gut ausgestattete Küche geschätzt. Verdunkelungsvorhänge und bequeme Betten sorgten in den hellen Sommernächten für guten Schlaf."
+        }
+      }
+    ],
+    "ocean": [
+      {
+        "id": "54c76124-08f6-4bc7-81d5-74dc2230af97",
+        "first_name": "Lene",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/253ddf15-8173-4460-9391-ac746d6f9200.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-10",
+        "rating": 5,
+        "lang": "da",
+        "text": "Vi havde et virkeligt dejligt ophold i sommerhuset. Meget veludstyret og smagfuldt indrettet. Hyggelige omgivelser med nem adgang til Thy Nationalpark og Vesterhavet. Skønt ophold - anbefalet!",
+        "translations": {
+          "de": "Wir hatten einen wirklich schönen Aufenthalt im Ferienhaus. Sehr gut ausgestattet und geschmackvoll eingerichtet. Gemütliche Umgebung mit einfachem Zugang zum Nationalpark Thy und zur Nordsee. Ein herrlicher Aufenthalt – empfehlenswert!",
+          "en": "We had a truly lovely stay in the holiday house. Very well equipped and tastefully furnished. Cosy surroundings with easy access to Thy National Park and the North Sea. A wonderful stay – recommended!"
+        }
+      },
+      {
+        "id": "eeb5597b-1866-4ac4-8d12-cea1a5ee1b15",
+        "first_name": "Mark",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/fa9bf4a8-22a7-47fa-ad2f-a7cbe53a4a0b.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-09",
+        "rating": 5,
+        "lang": "en",
+        "text": "We had a fantastic stay at the Oak House with our baby.\nThe house is one of the best equipped airbnbs we have ever stayed at, beautiful inside and out, cozy, quiet and conveniently located. It is a great home base to explore \"Cold Hawaii\" and a comfy place to rest on a rainy day. Brian was very proactive in communication and even came out to fix a small issue straight away. 100% would recommend staying here.",
+        "translations": {
+          "da": "Vi havde et fantastisk ophold i Oak House med vores baby. Huset er et af de bedst udstyrede Airbnbs, vi nogensinde har boet i, smukt både indvendigt og udvendigt, hyggeligt, roligt og bekvemt beliggende. Det er en god base for at udforske \"Cold Hawaii\" og et rart sted at slappe af på en regnvejrsdag. Brian var meget proaktiv i kommunikationen og kom endda straks ud og ordnede et lille problem. Vi anbefaler 100 % at bo her.",
+          "de": "Wir hatten einen fantastischen Aufenthalt im Oak House mit unserem Baby. Das Haus ist eines der am besten ausgestatteten Airbnbs, in denen wir je waren, schön von innen und außen, gemütlich, ruhig und gut gelegen. Es ist ein toller Ausgangspunkt, um \"Cold Hawaii\" zu erkunden, und ein gemütlicher Ort zum Ausruhen an einem Regentag. Brian hat sehr proaktiv kommuniziert und kam sogar sofort vorbei, um ein kleines Problem zu beheben. Wir können einen Aufenthalt hier zu 100 % empfehlen."
+        }
+      },
+      {
+        "id": "3d04f57e-7fc5-4a18-a420-d518fbe58613",
+        "first_name": "Silke",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/a409b37e-213b-4dec-8614-88d4d0ebdf29.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-07",
+        "rating": 5,
+        "lang": "de",
+        "text": "Wir haben uns in Brians und Monas Ocean Oak Haus rundum wohl gefühlt.\nDas Haus liegt ruhig in einem Wäldchen im Nationalpark Thy. Die Einrichtung ist sehr komfortabel ausgestattet und sehr gemütlich.\nWir haben die vielen Sitzmöglichkeiten ums Haus herum genutzt. Die Lage ist perfekt um das nahe gelegene Meer zu erreichen. Auch unsere Kinder haben das Haus mit seinen Annehmlichkeiten sehr genossen. Die Gegend ist einfach traumhaft schön. Wir kommen gerne wieder!",
+        "translations": {
+          "da": "Vi følte os rigtig godt tilpas i Brians og Monas Ocean Oak House. Huset ligger roligt i en lille skov i Nationalpark Thy. Indretningen er meget komfortabel og hyggelig. Vi brugte de mange siddepladser rundt om huset. Beliggenheden er perfekt til at nå det nærliggende hav. Vores børn nød også huset og alle dets bekvemmeligheder. Området er simpelthen drømmeagtigt smukt. Vi kommer gerne igen!",
+          "en": "We felt completely at home in Brian and Mona's Ocean Oak House. The house sits quietly in a small wood in Thy National Park. It is very comfortably furnished and very cosy. We made good use of the many seating areas around the house. The location is perfect for reaching the nearby sea. Our children also really enjoyed the house and its comforts. The area is simply stunning. We would love to come back!"
+        }
+      },
+      {
+        "id": "358986bb-55d4-4c59-b78f-7d4cc709d607",
+        "first_name": "Maarten",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/User-212820299/original/c55974b6-95a1-45af-80b7-5e5ee7342d44.jpeg?aki_policy=profile_x_medium",
+        "stay_month": "2026-07",
+        "rating": 5,
+        "lang": "nl",
+        "text": "Als je van rust en natuur houdt dan is dit echt een geweldige plek om te zitten! Het huisje zelf is prachtig, modern, schoon en voorzien van alle gemakken. Inclusief WIFI en Smart TV met alle streaming apps; voor de momenten dat je niet buiten van de natuur aan het genieten bent. En natuurlijk dicht bij het strand, het dorp en een supermarkt. Je hebt veel privacy en er zijn meerdere plekjes rondom het huisje om te zitten en tot rust te komen. Brian en Mona zijn fijne, vriendelijke hosts. Ze reageren erg snel en zijn proactief met het voorzien van alle informatie die je nodig hebt om een fijne tijd te hebben in hun ocean home.",
+        "translations": {
+          "da": "Hvis du holder af ro og natur, er dette virkelig et fantastisk sted at være! Selve huset er smukt, moderne, rent og har alle bekvemmeligheder. Inklusive wifi og smart-tv med alle streaming-apps til de stunder, hvor du ikke er ude og nyde naturen. Og selvfølgelig tæt på stranden, byen og et supermarked. Man har masser af privatliv, og der er flere steder rundt om huset, hvor man kan sidde og slappe af. Brian og Mona er rare, venlige værter. De svarer meget hurtigt og er proaktive med at give al den information, du har brug for til at få en god tid i deres ocean home.",
+          "de": "Wenn man Ruhe und Natur liebt, ist das wirklich ein großartiger Ort! Das Häuschen selbst ist wunderschön, modern, sauber und mit allem Komfort ausgestattet. Inklusive WLAN und Smart-TV mit allen Streaming-Apps für die Momente, in denen man nicht draußen die Natur genießt. Und natürlich nah am Strand, am Dorf und an einem Supermarkt. Man hat viel Privatsphäre, und rund um das Häuschen gibt es mehrere Plätze zum Sitzen und Entspannen. Brian und Mona sind nette, freundliche Gastgeber. Sie antworten sehr schnell und geben proaktiv alle Informationen, die man für eine schöne Zeit in ihrem Ocean Home braucht.",
+          "en": "If you love peace and nature, this is a truly wonderful place to be! The house itself is beautiful, modern, clean and has every comfort. Including Wi-Fi and a smart TV with all the streaming apps, for the moments you are not outside enjoying nature. And of course close to the beach, the village and a supermarket. You have lots of privacy, and there are several spots around the house to sit and unwind. Brian and Mona are lovely, friendly hosts. They respond very quickly and proactively give you all the information you need to have a great time in their ocean home."
+        }
+      },
+      {
+        "id": "dfe9a799-1512-4291-8573-5c1ed46e26d6",
+        "first_name": "Daniela",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/b17e5db3-37f7-46f1-ab2a-ae07abdb3824.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-03",
+        "rating": 5,
+        "lang": "de",
+        "text": "Wir waren für eine Woche bei Brian und Mona zu Gast. Die Unterkunft ist schon eher als luxuriös zu bezeichnen - die Küche hatte alles, was das Koch- und Backherz begehrt. Wir fanden eine persönliche, sehr herzliche Nachricht vor und fühlten uns sofort woh. Fußbodenheizung im Bad war top :) Ich mag das viele verbaute Holz im Haus. Die Umgebung lädt zum wandern und verweilen ein. Wir haben im Nationalpark die Ruhe der Nebensaison genossen. Unsere Gastgeber waren jederzeit erreichbar und angenehm im Kontakt. Hier kann man auch ein halbes Jahr verbringen und es fehlt einfach nichts. Absoluter Geheimtipp in Thisted! Danke, dass wir da sein konnten.",
+        "translations": {
+          "da": "Vi var gæster hos Brian og Mona i en uge. Stedet kan nærmest kaldes luksuriøst – køkkenet havde alt, hvad hjertet begærer til madlavning og bagning. Vi blev mødt af en personlig, meget hjertelig besked og følte os straks godt tilpas. Gulvvarmen på badeværelset var top :) Jeg kan godt lide det meget træ i huset. Omgivelserne indbyder til vandreture og til at blive hængende. I nationalparken nød vi roen i lavsæsonen. Vores værter var altid til at få fat på og rare at have kontakt med. Her kunne man sagtens bo et halvt år, og man mangler simpelthen ingenting. Et absolut skjult guldkorn i Thisted! Tak fordi vi måtte være der.",
+          "en": "We were Brian and Mona's guests for a week. The place can almost be called luxurious – the kitchen had everything a keen cook or baker could wish for. We found a personal, very warm message waiting for us and felt at home right away. The underfloor heating in the bathroom was great :) I like all the wood used in the house. The surroundings invite you to hike and linger. In the national park we enjoyed the peace of the off-season. Our hosts were always reachable and pleasant to deal with. You could easily spend half a year here and you would simply lack nothing. An absolute hidden gem in Thisted! Thank you for having us."
+        }
+      },
+      {
+        "id": "0d2da122-96c9-464c-89fc-cde4f3363a4f",
+        "first_name": "Ulrik",
+        "photo_url": "https://a0.muscache.com/im/pictures/user/721db949-2905-46d1-b89c-2e2bb3f515c7.jpg?aki_policy=profile_x_medium",
+        "stay_month": "2026-02",
+        "rating": 5,
+        "lang": "da",
+        "text": "Vi har haft tre virkelig dejlige dage i Ocean Oak House og kan kun give vores varmeste anbefaling. Der er kræset for det hele, detaljerne er gennemtænkte, og huset er både smagfuldt og rart at være i. Man mærker tydeligt, at der er lagt både tid og omtanke i stedet.\n\nOmgivelserne i Thy er helt fantastiske og løfter opholdet yderligere. Vi har nydt dagene her og kan ikke komme i tanke om noget som helst at sætte en finger på.",
+        "translations": {
+          "de": "Wir hatten drei wirklich schöne Tage im Ocean Oak House und können es nur wärmstens empfehlen. An alles ist gedacht, die Details sind durchdacht, und das Haus ist geschmackvoll und angenehm zum Wohnen. Man spürt deutlich, dass hier viel Zeit und Sorgfalt investiert wurden. Die Umgebung in Thy ist einfach fantastisch und macht den Aufenthalt noch schöner. Wir haben die Tage hier genossen und finden absolut nichts auszusetzen.",
+          "en": "We had three truly lovely days at Ocean Oak House and can only give it our warmest recommendation. Everything has been looked after, the details are well thought out, and the house is both tasteful and pleasant to be in. You can clearly feel that both time and care have gone into the place. The surroundings in Thy are absolutely fantastic and lift the stay even further. We have enjoyed our days here and cannot think of a single thing to fault."
+        }
+      }
+    ]
+  }
+}

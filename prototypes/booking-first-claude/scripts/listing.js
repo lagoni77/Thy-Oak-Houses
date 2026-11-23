@@ -122,9 +122,11 @@
   const other = L.id === "tiny" ? { name: "Ocean Oak House", href: "../ocean/" } : { name: "Tiny Oak House", href: "../tiny/" };
   const amenCount = L.amenities.reduce((n, g) => n + g.items.length, 0);
 
-  /* Reviews: numbers are machine-written (data/review-stats.js), quotes hand-picked (data/<house>.js) */
-  const RS = window.REVIEW_STATS || {};
-  const stats = RS[L.id] || { rating: null, count: null, url: L.airbnb, categories: null };
+  /* Reviews: numbers, date and quotes come from the TOHReviews adapter (scripts/reviews-data.js): the snapshot first,
+     the live dataset when it differs. "Gæster nævner" topics stay in data/review-stats.js. */
+  const R = window.TOHReviews;
+  let data = R.snapshot();
+  document.documentElement.dataset.reviewsVersion = data.version;
   const dec = I18N.dec;
   const LANGS = tr({ da: "dansk", de: "tysk", en: "engelsk", nl: "hollandsk", sv: "svensk", no: "norsk" }, { da: "Danish", de: "German", en: "English", nl: "Dutch", sv: "Swedish", no: "Norwegian" }, { da: "Dänischen", de: "Deutschen", en: "Englischen", nl: "Niederländischen", sv: "Schwedischen", no: "Norwegischen" });
   /* Airbnb "guests mention" topics (review-stats.js is machine-written, Danish). */
@@ -133,20 +135,36 @@
   const monthYear = ym => (ym ? parse(ym + "-01").toLocaleDateString(I18N.locale, { month: "long", year: "numeric" }) : null);
   const initials = name => name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   function reviewHTML(r, i) {
-    const translated = r.lang !== "da" && r.translation;
-    const when = monthYear(r.date);
+    const when = monthYear(r.month);
     return `<figure class="review">
       <header class="review__who">
         <span class="review__mono" aria-hidden="true">${esc(initials(r.name))}</span>
         <span><strong>${esc(r.name)}</strong><span>${when ? esc(when) : `<span class="missing">${tr("dato mangler", "date missing", "Datum fehlt")}</span>`}${r.context ? ` · ${esc(r.context)}` : ""}</span></span>
       </header>
       ${r.rating ? `<div class="stars" role="img" aria-label="${r.rating} ${tr("ud af 5 stjerner", "out of 5 stars", "von 5 Sternen")}">${stars(r.rating)}${r.rating < 5 ? `<span class="stars__off">${stars(5 - r.rating)}</span>` : ""}</div>` : ""}
-      <blockquote class="review__text" data-rv-box="${i}"><p data-rv="${i}">${esc(translated ? r.translation : r.text)}</p></blockquote>
+      <blockquote class="review__text" data-rv-box="${i}"><p data-rv="${i}">${esc(r.text)}</p></blockquote>
       <button type="button" class="text-btn review__more" data-rv-more="${i}" aria-expanded="false" hidden>${tr("Læs mere", "Read more", "Mehr lesen")}</button>
-      ${translated ? `<button type="button" class="text-btn rv-toggle" data-rv-toggle="${i}" aria-pressed="false">${tr("Oversat fra", "Translated from", "Übersetzt aus dem")} ${LANGS[r.lang] || r.lang} · ${tr("Vis original", "Show original", "Original anzeigen")}</button>` : ""}
-      ${r.response ? `<div class="review__reply"><strong>${tr("Svar fra Brian &amp; Mona", "Reply from Brian &amp; Mona", "Antwort von Brian &amp; Mona")}</strong><p>${esc(r.response)}</p></div>` : ""}
-      <footer class="review__src">${I18N.lang !== "da" ? `<span class="review__lang">${tr("", "Review shown in Danish", "Bewertung auf Dänisch angezeigt")}</span>` : ""}<a href="${stats.url}" rel="noopener">Airbnb ↗</a></footer>
+      ${r.original ? `<button type="button" class="text-btn rv-toggle" data-rv-toggle="${i}" aria-pressed="false">${translatedLabel(r)}</button>` : ""}
+      <footer class="review__src">${r.danishOnly ? `<span class="review__lang">${tr("", "Original in Danish", "Original auf Dänisch")}</span>` : ""}<a href="${R.airbnbUrl(L.id, I18N.lang)}" target="_blank" rel="noopener">Airbnb ↗</a></footer>
     </figure>`;
+  }
+  const translatedLabel = r => `${tr("Oversat fra", "Translated from", "Übersetzt aus dem")} ${LANGS[r.originalLang] || r.originalLang} · ${tr("Vis original", "Show original", "Original anzeigen")}`;
+
+  /* The review spots: rating link in the facts line and the whole #anmeldelser section. Both are redrawn if the live dataset differs. */
+  let Q = [];
+  const ratingLink = () => `${starFill()}${dec(data.houses[L.id].rating_avg, 2)} · <span>${data.houses[L.id].count} ${tr("anmeldelser", "reviews", "Bewertungen")}</span>`;
+  function reviewsSection() {
+    const h = data.houses[L.id], mentions = R.mentions(L.id);
+    Q = R.quotes(data, L.id, I18N.lang, L0.reviews);
+    return `
+      <h2 id="h-rev">${tr("Anmeldelser", "Reviews", "Bewertungen")}</h2>
+      <div class="rev-head">
+        <p class="rev-score"><strong>${dec(h.rating_avg, 2)}</strong><span><span class="stars" aria-label="${dec(h.rating_avg, 2)} ${tr("ud af 5", "out of 5", "von 5")}">${stars(5)}</span><span>${h.count} ${tr("anmeldelser fra gæster", "reviews from guests", "Bewertungen von Gästen")}</span></span></p>
+        ${mentions ? `<div class="rev-mentions"><p class="sub">${tr("Oftest nævnt af gæsterne", "Most often mentioned by guests", "Von den Gästen am häufigsten genannt")}</p><ul>${mentions.map(([t, n]) => `<li>${esc(mention(t))} <span>${n}</span></li>`).join("")}</ul></div>` : ""}
+      </div>
+      <div class="reviews">${Q.map(reviewHTML).join("")}</div>
+      <p class="rev-disclosure">${tr("Udvalgte anmeldelser fra gæster.", "Selected reviews from guests.", "Ausgewählte Bewertungen von Gästen.")} ${data.source_checked_at ? tr(`Samlet bedømmelse og antal er opdateret ${R.fmtDate(data.source_checked_at, I18N.locale)}.`, `Overall rating and count updated ${R.fmtDate(data.source_checked_at, I18N.locale)}.`, `Gesamtbewertung und Anzahl aktualisiert am ${R.fmtDate(data.source_checked_at, I18N.locale)}.`) : `<span class="missing">${tr("tal ikke verificeret", "figures not verified", "Zahlen nicht verifiziert")}</span>`} <a href="${R.airbnbUrl(L.id, I18N.lang)}" target="_blank" rel="noopener">${tr(`Læs alle ${h.count} anmeldelser på Airbnb ↗`, `Read all ${h.count} reviews on Airbnb ↗`, `Alle ${h.count} Bewertungen auf Airbnb lesen ↗`)}</a></p>
+    `;
   }
 
   /* ---------------- Render page ---------------- */
@@ -184,7 +202,7 @@
       <div class="identity" id="billeder">
         <h1>${esc(L.name)}</h1>
         <p class="identity__place">${esc(L.place)}</p>
-        <p class="identity__facts">${L.facts.map(f => `<span>${esc(f)}</span>`).join("")}<a class="rating" href="#anmeldelser">${starFill()}${dec(stats.rating, 2)} · <span>${stats.count} ${tr("anmeldelser", "reviews", "Bewertungen")}</span></a></p>
+        <p class="identity__facts">${L.facts.map(f => `<span>${esc(f)}</span>`).join("")}<a class="rating" href="#anmeldelser" data-rev="rating">${ratingLink()}</a></p>
       </div>
 
       <section class="gallery" aria-label="${tr("Billeder af", "Photos of", "Fotos von")} ${esc(L.name)}">
@@ -288,15 +306,7 @@
   </div>
 
   <div class="wrap">
-    <section class="band" id="anmeldelser" aria-labelledby="h-rev">
-      <h2 id="h-rev">${tr("Anmeldelser", "Reviews", "Bewertungen")}</h2>
-      <div class="rev-head">
-        <p class="rev-score"><strong>${dec(stats.rating, 2)}</strong><span><span class="stars" aria-label="${dec(stats.rating, 2)} ${tr("ud af 5", "out of 5", "von 5")}">${stars(5)}</span><span>${stats.count} ${tr("anmeldelser på", "reviews on", "Bewertungen auf")} ${esc(RS.source || "Airbnb")}</span></span></p>
-        ${stats.mentions ? `<div class="rev-mentions"><p class="sub">${tr("Oftest nævnt af gæsterne", "Most often mentioned by guests", "Von den Gästen am häufigsten genannt")}</p><ul>${stats.mentions.map(([t, n]) => `<li>${esc(mention(t))} <span>${n}</span></li>`).join("")}</ul></div>` : ""}
-      </div>
-      <div class="reviews">${L.reviews.map(reviewHTML).join("")}</div>
-      <p class="rev-disclosure">${tr("Udvalgte anmeldelser fra gæster, der har boet i huset via", "Selected reviews from guests who have stayed in the house via", "Ausgewählte Bewertungen von Gästen, die im Haus übernachtet haben, via")} ${esc(RS.source || "Airbnb")}${tr(".", ". The review texts are shown in their original Danish.", ". Die Bewertungstexte werden im dänischen Original angezeigt.")} ${stats.updated ? tr(`Samlet bedømmelse og antal er opdateret ${fmtMed(stats.updated)}.`, `Overall rating and count updated ${fmtMed(stats.updated)}.`, `Gesamtbewertung und Anzahl aktualisiert am ${fmtMed(stats.updated)}.`) : `<span class="missing">${tr("tal ikke verificeret", "figures not verified", "Zahlen nicht verifiziert")}</span>`} <a href="${stats.url}" rel="noopener">${tr(`Se alle ${stats.count} anmeldelser ↗`, `See all ${stats.count} reviews ↗`, `Alle ${stats.count} Bewertungen ansehen ↗`)}</a></p>
-    </section>
+    <section class="band" id="anmeldelser" aria-labelledby="h-rev">${reviewsSection()}</section>
 
     <section class="band" id="beliggenhed" aria-labelledby="h-loc">
       <div class="location">
@@ -719,24 +729,41 @@
   // Closing the viewer from the page gallery keeps the page photo in sync.
   viewer.addEventListener("close", () => { if (viewer._opener && viewer._opener.classList.contains("gallery__open")) showPhoto(vi, false); });
 
-  // Review translation ⇄ original
-  $$("[data-rv-toggle]").forEach(b => b.addEventListener("click", () => {
-    const i = +b.dataset.rvToggle, r = L.reviews[i];
-    const showOriginal = b.getAttribute("aria-pressed") !== "true";
-    b.setAttribute("aria-pressed", String(showOriginal));
-    $(`[data-rv="${i}"]`).textContent = showOriginal ? r.text : r.translation;
-    b.textContent = showOriginal ? tr("Vis oversættelse", "Show translation", "Übersetzung anzeigen") : `${tr("Oversat fra", "Translated from", "Übersetzt aus dem")} ${LANGS[r.lang] || r.lang} · ${tr("Vis original", "Show original", "Original anzeigen")}`;
-  }));
-
-  // "Læs mere" only where the text is actually clamped
-  $$("[data-rv-box]").forEach(box => {
-    const btn = $(`[data-rv-more="${box.dataset.rvBox}"]`);
+  // Review translation ⇄ original, and "Læs mere" only where the text is actually clamped.
+  // Delegated on the section so the handlers survive the live-dataset redraw.
+  const revSection = $("#anmeldelser");
+  const wireClamp = () => $$("[data-rv-box]", revSection).forEach(box => {
+    const btn = $(`[data-rv-more="${box.dataset.rvBox}"]`, revSection);
     if (box.scrollHeight > box.clientHeight + 2) btn.hidden = false;
-    btn.addEventListener("click", () => {
+  });
+  revSection.addEventListener("click", e => {
+    const tg = e.target.closest("[data-rv-toggle]");
+    if (tg) {
+      const i = +tg.dataset.rvToggle, r = Q[i];
+      const showOriginal = tg.getAttribute("aria-pressed") !== "true";
+      tg.setAttribute("aria-pressed", String(showOriginal));
+      $(`[data-rv="${i}"]`, revSection).textContent = showOriginal ? r.original : r.text;
+      tg.textContent = showOriginal ? tr("Vis oversættelse", "Show translation", "Übersetzung anzeigen") : translatedLabel(r);
+      return;
+    }
+    const more = e.target.closest("[data-rv-more]");
+    if (more) {
+      const box = $(`[data-rv-box="${more.dataset.rvMore}"]`, revSection);
       const open = box.classList.toggle("is-open");
-      btn.setAttribute("aria-expanded", String(open));
-      btn.textContent = open ? tr("Vis mindre", "Show less", "Weniger anzeigen") : tr("Læs mere", "Read more", "Mehr lesen");
-    });
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = open ? tr("Vis mindre", "Show less", "Weniger anzeigen") : tr("Læs mere", "Read more", "Mehr lesen");
+    }
+  });
+  wireClamp();
+
+  // Live dataset: redraw only the review spots when its version differs from the snapshot. Failure or timeout changes nothing.
+  R.load().then(live => {
+    if (!live || live.version === data.version) return;
+    data = live;
+    document.documentElement.dataset.reviewsVersion = data.version;
+    $("[data-rev=rating]").innerHTML = ratingLink();
+    revSection.innerHTML = reviewsSection();
+    wireClamp();
   });
 
   /* ---------------- Sticky section nav ---------------- */

@@ -2,7 +2,7 @@
    Reference leads: Marcellus/Figtree type, split hero with overlapping photo collage
    and a floating rating card, roman-numeral "menu" list, full-bleed photo band,
    staggered host photos. TOH forest/linen palette and own photos only.
-   Same data sources as the live prototype front page (scripts/front.js). */
+   Review numbers come only from the TOHReviews adapter (scripts/reviews-data.js). */
 
 (() => {
   "use strict";
@@ -11,7 +11,7 @@
   const EN = window.LISTING_EN || {}, DE = window.LISTING_DE || {};
   /* Danish data as written; LS is the same data in the current language. */
   const LS = Object.fromEntries(Object.keys(RAW).map(id => [id, I18N.localize(RAW[id], EN[id], DE[id])]));
-  const RS = window.REVIEW_STATS || {};
+  const R = window.TOHReviews;
   const app = document.getElementById("app");
   if (!LS.tiny || !LS.ocean || !app) return;
 
@@ -28,10 +28,18 @@
   const B = window.FRONT_BASE ?? "../";
   const fromRoot = s => (B ? s : s.replace(/^\.\.\//, "")); // house data paths are relative to tiny/ and ocean/
 
-  const houses = ["tiny", "ocean"].map(id => ({ id, L: LS[id], s: RS[id] || {} }));
-  const total = houses.reduce((n, h) => n + (h.s.count || 0), 0);
-  const combined = total ? houses.reduce((n, h) => n + h.s.rating * h.s.count, 0) / total : null;
-  const updated = houses.map(h => h.s.updated).filter(Boolean).sort()[0];
+  /* Rendered from the snapshot first; only the review spots (data-rev) are redrawn if the live dataset differs. */
+  let data = R.snapshot();
+  const houses = ["tiny", "ocean"].map(id => ({ id, L: LS[id] }));
+  document.documentElement.dataset.reviewsVersion = data.version;
+
+  const ratingTick = ({ id }) => {
+    const h = data.houses[id];
+    return `${ic(I.star, "ic ic--star")}${dec(h.rating_avg, 2)} · ${h.count} ${tr("anmeldelser fra gæster", "guest reviews", "Gästebewertungen")}`;
+  };
+  const heroStat = () => `<span class="collage__num" data-rev="num">${dec(data.total.rating_avg, 2)}</span>
+          <span data-rev="count">${ic(I.star, "ic ic--star")}${ic(I.star, "ic ic--star")}${ic(I.star, "ic ic--star")}${ic(I.star, "ic ic--star")}${ic(I.star, "ic ic--star")}<br>${data.total.count} ${tr("gæsteanmeldelser", "guest reviews", "Gästebewertungen")}</span>`;
+  const sourceLine = () => `${tr("Bedømmelser fra gæster", "Ratings from guests", "Bewertungen von Gästen")}${data.source_checked_at ? `, ${tr("opdateret", "updated", "Stand")} ${R.fmtDate(data.source_checked_at, I18N.locale)}` : ""}. ${houses.map(h => `<a href="${R.airbnbUrl(h.id, I18N.lang)}" target="_blank" rel="noopener">${esc(h.L.name)} ${tr("på Airbnb", "on Airbnb", "auf Airbnb")} ↗</a>`).join(" · ")}`;
 
   /* Area highlights belong to Thy; house-specific distances stay on the listing pages. */
   const places = [
@@ -66,7 +74,7 @@
     tiny: tr("Kaffe på terrassen, en tur mod havet og aftenen ved bålstedet.", "Coffee on the terrace, a walk towards the sea and the evening by the fire pit.", "Kaffee auf der Terrasse, ein Spaziergang zum Meer und der Abend an der Feuerstelle."),
     ocean: tr("Plads til at samles i Vorupør Klit, med en kilometer til Vesterhavet.", "Room to gather in Vorupør Klit, a kilometre from the North Sea.", "Platz zum Zusammenkommen in Vorupør Klit, einen Kilometer von der Nordsee entfernt.")
   };
-  const house = ({ id, L, s }, i) => `<article class="house${i % 2 ? " house--flip" : ""}" aria-labelledby="h-${id}">
+  const house = ({ id, L }, i) => `<article class="house${i % 2 ? " house--flip" : ""}" aria-labelledby="h-${id}">
       <a class="house__media" href="${B}${id}/" tabindex="-1" aria-hidden="true">
         <img src="${esc(fromRoot(L.photos[0].src))}" alt="" loading="${i ? "lazy" : "eager"}">
       </a>
@@ -77,7 +85,7 @@
         <ul class="ticks">
           <li>${ic(I.check)}${esc(detail[id])}</li>
           <li>${ic(I.users)}${esc(L.facts[0])} · ${esc(L.facts[1])}</li>
-          <li>${ic(I.star, "ic ic--star")}${dec(s.rating, 2)} ${tr("på Airbnb", "on Airbnb", "auf Airbnb")} · ${s.count} ${tr("anmeldelser", "reviews", "Bewertungen")}</li>
+          <li data-rev="house-${id}">${ratingTick({ id })}</li>
         </ul>
         <a class="btn btn--forest" href="${B}${id}/">${tr("Se huset", "See the house", "Haus ansehen")}</a>
       </div>
@@ -115,9 +123,8 @@
       <div class="collage">
         <img class="collage__big" src="${B}assets/ocean/photos/ocean-01.jpg" alt="${tr("Ocean Oak House i solnedgang mellem fyr og klithede", "Ocean Oak House at sunset between the lighthouse and the dune heath", "Ocean Oak House im Sonnenuntergang zwischen Leuchtturm und Dünenheide")}" fetchpriority="high">
         <img class="collage__small" src="${B}assets/tiny/photos/tiny-19.jpg" alt="${tr("Tiny Oak House i aftenlys med terrasse og have", "Tiny Oak House in evening light with terrace and garden", "Tiny Oak House im Abendlicht mit Terrasse und Garten")}" loading="eager">
-        <div class="collage__stat">
-          <span class="collage__num">${dec(combined, 2)}</span>
-          <span>${ic(I.star, "ic ic--star")}${ic(I.star, "ic ic--star")}${ic(I.star, "ic ic--star")}${ic(I.star, "ic ic--star")}${ic(I.star, "ic ic--star")}<br>${total} ${tr("gæsteanmeldelser på Airbnb", "guest reviews on Airbnb", "Gästebewertungen auf Airbnb")}</span>
+        <div class="collage__stat" data-rev="stat">
+          ${heroStat()}
         </div>
       </div>
     </div>
@@ -172,7 +179,7 @@
     </div>
   </section>
 
-  <p class="wrap source">${tr("Bedømmelser fra Airbnb", "Ratings from Airbnb", "Bewertungen von Airbnb")}${updated ? `, ${tr("opdateret", "updated", "Stand")} ${new Date(updated).toLocaleDateString(I18N.locale, { day: "numeric", month: "short", year: "numeric" })}` : ""}. ${houses.map(h => `<a href="${h.s.url}" rel="noopener">${esc(h.L.name)} ${tr("på Airbnb", "on Airbnb", "auf Airbnb")} ↗</a>`).join(" · ")}</p>
+  <p class="wrap source" data-rev="source">${sourceLine()}</p>
 </main>
 
 <footer class="footer">
@@ -186,6 +193,17 @@
     <div class="footer__legal"><span>© 2026 Thy Oak Houses</span><span>${I18N.s("footLegal")}</span></div>
   </div>
 </footer>`;
+
+  /* Live dataset: redraw just the review spots when its version differs from the snapshot. Failure or timeout changes nothing. */
+  R.load().then(live => {
+    if (!live || live.version === data.version) return;
+    data = live;
+    document.documentElement.dataset.reviewsVersion = data.version;
+    const spot = k => app.querySelector(`[data-rev="${k}"]`);
+    spot("stat").innerHTML = heroStat();
+    houses.forEach(h => { spot(`house-${h.id}`).innerHTML = ratingTick(h); });
+    spot("source").innerHTML = sourceLine();
+  });
 
   /* Forest header at the top; light once the page is scrolled. */
   const header = app.querySelector(".header");

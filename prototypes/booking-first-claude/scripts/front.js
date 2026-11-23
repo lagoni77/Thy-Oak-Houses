@@ -2,12 +2,12 @@
    Compact entry page per the plan: two real-photo house choices plus Om os.
    No search, filters, prices or booking form here; booking lives on each house page.
    Facts come from window.LISTINGS (data/tiny.js, data/ocean.js), numbers from
-   window.REVIEW_STATS, photos from the Mainframe photo registry projection. */
+   the TOHReviews adapter (scripts/reviews-data.js), photos from the Mainframe photo registry projection. */
 
 (() => {
   "use strict";
   const LS = window.LISTINGS || {};
-  const RS = window.REVIEW_STATS || {};
+  const R = window.TOHReviews;
   const app = document.getElementById("app");
   if (!LS.tiny || !LS.ocean || !app) return;
 
@@ -17,11 +17,11 @@
   const star = '<svg class="star-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
   const menu = '<svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
 
-  /* Combined rating across both houses, weighted by review count. */
-  const houses = ["tiny", "ocean"].map(id => ({ id, L: LS[id], s: RS[id] || {} }));
-  const total = houses.reduce((n, h) => n + (h.s.count || 0), 0);
-  const combined = total ? houses.reduce((n, h) => n + h.s.rating * h.s.count, 0) / total : null;
-  const updated = houses.map(h => h.s.updated).filter(Boolean).sort()[0];
+  /* Numbers and date come from the TOHReviews adapter (scripts/reviews-data.js): snapshot first, live dataset if it differs. */
+  let data = R.snapshot();
+  const houses = ["tiny", "ocean"].map(id => ({ id, L: LS[id] }));
+  const proofLine = () => `${star}${dec(data.total.rating_avg, 2)} samlet · ${data.total.count} anmeldelser fra gæster`;
+  const sourceLine = () => `Bedømmelser fra gæster${data.source_checked_at ? `, opdateret ${R.fmtDate(data.source_checked_at, "da-DK")}` : ""}. ${houses.map(h => `<a href="${R.airbnbUrl(h.id, "da")}" target="_blank" rel="noopener">${esc(h.L.name)} på Airbnb ↗</a>`).join(" · ")}`;
 
   const card = ({ id, L, s }) => {
     const cover = L.photos[0];
@@ -61,7 +61,7 @@
       <h1 id="h-front">To huse i Nationalpark Thy, hvor Vesterhavet er nærmeste nabo</h1>
       <p class="front-intro__lead">Stilhed, klithede og stjernehimmel. Book direkte hos Brian &amp; Mona.</p>
       <ul class="proof">
-        <li>${star}${dec(combined, 2)} samlet · ${total} anmeldelser på Airbnb</li>
+        <li data-rev="proof">${proofLine()}</li>
         <li>Begge huse: Gæsternes favorit</li>
         <li>Superhost · 2 år</li>
       </ul>
@@ -92,7 +92,7 @@
       <a class="btn-outline" href="om-os/">Mød Brian &amp; Mona</a>
     </section>
 
-    <p class="sub front-source">Bedømmelser fra Airbnb${updated ? `, opdateret ${new Date(updated).toLocaleDateString("da-DK", { day: "numeric", month: "short", year: "numeric" })}` : ""}. ${houses.map(h => `<a href="${h.s.url}" rel="noopener">${esc(h.L.name)} på Airbnb ↗</a>`).join(" · ")}</p>
+    <p class="sub front-source" data-rev="source">${sourceLine()}</p>
   </div>
 </main>
 
@@ -107,6 +107,13 @@
     <div class="legal"><span>© 2026 Thy Oak Houses</span><span>Dansk · Deutsch</span></div>
   </div>
 </footer>`;
+
+  R.load().then(live => {
+    if (!live || live.version === data.version) return;
+    data = live;
+    app.querySelector('[data-rev="proof"]').innerHTML = proofLine();
+    app.querySelector('[data-rev="source"]').innerHTML = sourceLine();
+  });
 
   const t = app.querySelector(".nav-toggle"), n = app.querySelector("#site-nav");
   t.addEventListener("click", () => { const o = n.classList.toggle("is-open"); t.setAttribute("aria-expanded", String(o)); });

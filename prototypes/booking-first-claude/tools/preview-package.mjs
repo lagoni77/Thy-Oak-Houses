@@ -16,7 +16,7 @@ export function preparePreview(root) {
   const selected = [
     'index.html', 'tiny/index.html', 'ocean/index.html', 'om-os/index.html', 'politikker/index.html',
     'front-b/front-b.js', 'front-b/front-b.css', 'styles/listing.css', 'styles/language-switch.css',
-    ...['i18n', 'listing', 'about-redirect', 'policies'].map(name => `scripts/${name}.js`),
+    ...['i18n', 'reviews-data', 'listing', 'about-redirect', 'policies'].map(name => `scripts/${name}.js`),
     ...['tiny', 'ocean', 'tiny.en', 'tiny.de', 'ocean.en', 'ocean.de',
       'photos.generated', 'photos.en', 'photos.de', 'review-stats'].map(name => `data/${name}.js`),
     ...filesUnder(root, 'assets/brand'),
