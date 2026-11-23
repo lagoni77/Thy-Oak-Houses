@@ -4,6 +4,7 @@
   "private": true,
   "description": "Static TOH preview; canonical contract in Mainframe/03_THY_OAK_HOUSES/04_Direct_Booking_Website/README.md",
   "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
     "build:preview": "node tools/prepare-preview.mjs",
     "check:cloudflare": "npm run build:preview && wrangler deploy --config wrangler.preview.jsonc --dry-run",
     "dev:cloudflare": "npm run build:preview && wrangler dev --config wrangler.preview.jsonc --local",

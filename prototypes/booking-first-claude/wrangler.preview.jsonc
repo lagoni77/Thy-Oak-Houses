@@ -2,9 +2,15 @@
   "name": "thy-oak-houses-preview",
   "compatibility_date": "2026-10-25",
   "workers_dev": true,
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./.release/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/data/reviews.json"],
     "html_handling": "force-trailing-slash",
     "not_found_handling": "none"
-  }
+  },
+  "r2_buckets": [
+    { "binding": "REVIEWS", "bucket_name": "toh-public-data" }
+  ]
 }
