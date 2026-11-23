@@ -12,5 +12,15 @@
   },
   "r2_buckets": [
     { "binding": "REVIEWS", "bucket_name": "toh-public-data" }
+  ],
+  "routes": [
+    {
+      "pattern": "thyoakhouses.dk",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.thyoakhouses.dk",
+      "custom_domain": true
+    }
   ]
 }
